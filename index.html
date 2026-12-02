@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>USD Validation NVIDIA &#8212; USD Validation NVIDIA</title>
+    <title>USD Validate &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="_static/modal-table.js"></script>
-    <script src="_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="_static/documentation_options.js?v=e14a22bc"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -74,7 +74,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="_static/searchtools.js"></script>
@@ -149,11 +149,11 @@
       
     
     
-    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -336,11 +336,11 @@
       
     
     
-    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -486,6 +486,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="validation/docs/cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="validation/docs/authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="validation/docs/categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="validation/docs/rules.html">Rules</a></li>
@@ -565,8 +566,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="usd-validation-nvidia">
-<h1>USD Validation NVIDIA<a class="headerlink" href="#usd-validation-nvidia" title="Link to this heading">#</a></h1>
+  <section id="usd-validate">
+<h1>USD Validate<a class="headerlink" href="#usd-validate" title="Link to this heading">#</a></h1>
 <p>An extensible framework to validate <a class="reference external" href="https://openusd.org">OpenUSD</a> assets.
 Inspired by Pixar’s <a class="reference external" href="https://graphics.pixar.com/usd/release/toolset.html#usdchecker">usdchecker</a>,
 this library extends validation capabilities with additional rules and provides automatic issue fixing.</p>
@@ -584,7 +585,7 @@ this library extends validation capabilities with additional rules and provides 
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
 <p>Install from PyPI:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>usd-validate
 </pre></div>
 </div>
 </section>
@@ -592,50 +593,44 @@ this library extends validation capabilities with additional rules and provides 
 <h2>Optional Dependencies<a class="headerlink" href="#optional-dependencies" title="Link to this heading">#</a></h2>
 <p>For full functionality, install with optional dependencies:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Include usd-core</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usd<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usd<span class="o">]</span>
 
 <span class="c1"># Include USD Exchange</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usdex<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usdex<span class="o">]</span>
 
 <span class="c1"># Include NumPy (for optimizations)</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>numpy<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>numpy<span class="o">]</span>
 
 <span class="c1"># Install all optional dependencies</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usd,numpy<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usd,numpy<span class="o">]</span>
 </pre></div>
 </div>
 </section>
 <section id="repository-layout-and-releases">
 <h2>Repository Layout and Releases<a class="headerlink" href="#repository-layout-and-releases" title="Link to this heading">#</a></h2>
 <p>This repository is the single source repository for the shared NSPECT release and publishes
-two Python packages from the same commit, both versioned from the shared <code class="docutils literal notranslate"><span class="pre">VERSION.md</span></code>:</p>
+two canonical Python packages from the same commit, both versioned from the shared <code class="docutils literal notranslate"><span class="pre">VERSION.md</span></code>:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> — the validation engine (source under <code class="docutils literal notranslate"><span class="pre">validation/src/</span></code>, with package docs,
+<li><p><code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> — the validation engine (source under <code class="docutils literal notranslate"><span class="pre">validation/src/</span></code>, with package docs,
 examples, and tests under <code class="docutils literal notranslate"><span class="pre">validation/</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">usd-profiles-nvidia</span></code> — profile/spec definitions and code generation tooling (<code class="docutils literal notranslate"><span class="pre">profiles/</span></code>
+<li><p><code class="docutils literal notranslate"><span class="pre">usd-profiles</span></code> — profile/spec definitions and code generation tooling (<code class="docutils literal notranslate"><span class="pre">profiles/</span></code>
 directory, a <code class="docutils literal notranslate"><span class="pre">uv</span></code> workspace member; formerly a standalone repository)</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">build</span> <span class="pre">--all-packages</span></code> produces wheels and sdists for both packages.</p>
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">build</span> <span class="pre">--all-packages</span></code> produces wheels and sdists for both packages.
+The <code class="docutils literal notranslate"><span class="pre">usd-profiles</span></code> Hatchling hook configured in <code class="docutils literal notranslate"><span class="pre">validation/pyproject.toml</span></code> generates the bundled capabilities.
+The legacy <code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> distribution provides the compatibility imports and the
+<code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> alias for <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code>.</p>
 </section>
 <section id="build-from-source">
 <h2>Build from Source<a class="headerlink" href="#build-from-source" title="Link to this heading">#</a></h2>
-<p>Generate the capabilities package with the in-repo <code class="docutils literal notranslate"><span class="pre">profiles/</span></code> member (<code class="docutils literal notranslate"><span class="pre">usd-profiles-nvidia</span></code>), then build the wheel:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--no-project<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--with<span class="w"> </span>./profiles<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>python<span class="w"> </span>-m<span class="w"> </span>usd_profiles_nvidia.codegen<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--docs-root<span class="w"> </span>specs<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--destination-dir<span class="w"> </span>validation/src<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--package-name<span class="w"> </span>usd_validation_nvidia.capabilities<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--reverse-domain<span class="w"> </span>com.nvidia.usd
-
-uv<span class="w"> </span>build<span class="w"> </span>--all-packages<span class="w"> </span>-o<span class="w"> </span>dist
+<p>Build from the repository root. The build generates capabilities from <code class="docutils literal notranslate"><span class="pre">specs/</span></code> automatically:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>build<span class="w"> </span>--all-packages<span class="w"> </span>-o<span class="w"> </span>dist
 </pre></div>
 </div>
 </section>
 <section id="basic-usage">
 <h2>Basic usage<a class="headerlink" href="#basic-usage" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span><span class="p">,</span> <span class="n">IssueFixer</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span><span class="p">,</span> <span class="n">IssueFixer</span>
 
 <span class="n">engine</span> <span class="o">=</span> <span class="n">ValidationEngine</span><span class="p">()</span>
 <span class="n">asset</span> <span class="o">=</span> <span class="s2">&quot;path/to/asset.usda&quot;</span>
@@ -655,38 +650,42 @@ uv<span class="w"> </span>build<span class="w"> </span>--all-packages<span class
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">ValidationEngine</span></code> also supports selecting specific rules with <code class="docutils literal notranslate"><span class="pre">enable_rule()</span></code> / <code class="docutils literal notranslate"><span class="pre">disable_rule()</span></code>.
 To filter by category in Python, enable the rules returned by <code class="docutils literal notranslate"><span class="pre">CategoryRuleRegistry().get_rules(category)</span></code>.
-<code class="docutils literal notranslate"><span class="pre">ValidationEngine</span></code> also supports async validation, and rule <code class="docutils literal notranslate"><span class="pre">Check*</span></code> callbacks may be declared
+The <code class="docutils literal notranslate"><span class="pre">enable_requirement</span></code>, <code class="docutils literal notranslate"><span class="pre">enable_capability</span></code>, <code class="docutils literal notranslate"><span class="pre">enable_feature</span></code>, and <code class="docutils literal notranslate"><span class="pre">enable_profile</span></code> methods and their
+<code class="docutils literal notranslate"><span class="pre">disable_*</span></code> counterparts accept objects or registered identifiers, for example
+<code class="docutils literal notranslate"><span class="pre">engine.enable_requirement(Requirements.HI_004_V1_0_0)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">engine.enable_requirement(&quot;com.nvidia.usd.HI.004&#64;1.0.0&quot;)</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ValidationEngine</span></code> also supports async validation, and rule <code class="docutils literal notranslate"><span class="pre">Check*</span></code> callbacks may be declared
 <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">def</span></code>; see
-<a class="reference external" href="https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/authoring.html#running-rules-asynchronously">Running rules asynchronously</a>.</p>
+<a class="reference external" href="https://nvidia-omniverse.github.io/usd-validate/validation/docs/authoring.html#running-rules-asynchronously">Running rules asynchronously</a>.</p>
 </section>
 <section id="command-line-interface">
 <h2>Command Line Interface<a class="headerlink" href="#command-line-interface" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> command provides validation from the terminal:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> command provides validation from the terminal:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Validate a single file</span>
-nvidia_usd_validate<span class="w"> </span>asset.usda
+usd-validate<span class="w"> </span>asset.usda
 
 <span class="c1"># Validate a directory recursively</span>
-nvidia_usd_validate<span class="w"> </span>./assets/
+usd-validate<span class="w"> </span>./assets/
 
 <span class="c1"># Apply automatic fixes</span>
-nvidia_usd_validate<span class="w"> </span>--fix<span class="w"> </span>asset.usda
+usd-validate<span class="w"> </span>--fix<span class="w"> </span>asset.usda
 
 <span class="c1"># Validate specific categories</span>
-nvidia_usd_validate<span class="w"> </span>--category<span class="w"> </span>Material<span class="w"> </span>--category<span class="w"> </span>Geometry<span class="w"> </span>asset.usda
+usd-validate<span class="w"> </span>--category<span class="w"> </span>Material<span class="w"> </span>--category<span class="w"> </span>Geometry<span class="w"> </span>asset.usda
 
 <span class="c1"># Enable specific rules only</span>
-nvidia_usd_validate<span class="w"> </span>--no-init-rules<span class="w"> </span>--rule<span class="w"> </span>StageMetadataChecker<span class="w"> </span>asset.usda
+usd-validate<span class="w"> </span>--no-init-rules<span class="w"> </span>--rule<span class="w"> </span>StageMetadataChecker<span class="w"> </span>asset.usda
 
 <span class="c1"># Export results to CSV</span>
-nvidia_usd_validate<span class="w"> </span>--csv-output<span class="w"> </span>results.csv<span class="w"> </span>asset.usda
+usd-validate<span class="w"> </span>--csv-output<span class="w"> </span>results.csv<span class="w"> </span>asset.usda
 
 <span class="c1"># Show help</span>
-nvidia_usd_validate<span class="w"> </span>--help
+usd-validate<span class="w"> </span>--help
 </pre></div>
 </div>
 <section id="exit-codes">
 <h3>Exit codes<a class="headerlink" href="#exit-codes" title="Link to this heading">#</a></h3>
-<p>By default, <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> exits with the following status codes:</p>
+<p>By default, <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> exits with the following status codes:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">0</span></code> when validation completes without issues.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">1</span></code> when validation issues are found or a requested report cannot be written.</p></li>
@@ -700,9 +699,9 @@ Use <code class="docutils literal notranslate"><span class="pre">--no-exit-zero<
 <section id="documentation">
 <h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validation-nvidia/">Full Documentation</a></p></li>
-<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/api.html">API Reference</a></p></li>
-<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/rules.html">Available Rules</a></p></li>
+<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validate/">Full Documentation</a></p></li>
+<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validate/validation/docs/api.html">API Reference</a></p></li>
+<li><p><a class="reference external" href="https://nvidia-omniverse.github.io/usd-validate/validation/docs/rules.html">Available Rules</a></p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -773,7 +772,7 @@ Use <code class="docutils literal notranslate"><span class="pre">--no-exit-zero<
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">USD Validation NVIDIA</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">USD Validate</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#features">Features</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-dependencies">Optional Dependencies</a></li>
@@ -838,7 +837,7 @@ Use <code class="docutils literal notranslate"><span class="pre">--no-exit-zero<
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

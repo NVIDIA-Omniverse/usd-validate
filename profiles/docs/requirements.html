@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Requirements &#8212; USD Validation NVIDIA</title>
+    <title>Requirements &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/rules.html">Rules</a></li>
@@ -618,6 +619,24 @@ dimensions.</p>
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">Validator</span></code> as documentation metadata for the rule that enforces the requirement. Generated Python requirement
 objects are bound to rules by the validation plugin with <code class="docutils literal notranslate"><span class="pre">register_requirements(...)</span></code>.</p>
+<section id="compatibility">
+<h3>Compatibility<a class="headerlink" href="#compatibility" title="Link to this heading">#</a></h3>
+<p>Compatibility identifies the runtimes a requirement applies to. Built-in values are <code class="docutils literal notranslate"><span class="pre">core-usd</span></code>, <code class="docutils literal notranslate"><span class="pre">open-usd</span></code>, <code class="docutils literal notranslate"><span class="pre">rtx</span></code>, <code class="docutils literal notranslate"><span class="pre">kit</span></code>,
+<code class="docutils literal notranslate"><span class="pre">kit-107+</span></code>, <code class="docutils literal notranslate"><span class="pre">physx</span></code>, <code class="docutils literal notranslate"><span class="pre">omniverse</span></code>, and <code class="docutils literal notranslate"><span class="pre">other</span></code>. Aliases such as <code class="docutils literal notranslate"><span class="pre">OpenUSD</span></code> normalize to their built-in names (<code class="docutils literal notranslate"><span class="pre">open-usd</span></code>).
+You can also use custom names without registration. Repeat roles to combine runtimes, such as built-in <code class="docutils literal notranslate"><span class="pre">OpenUSD</span></code> and
+custom <code class="docutils literal notranslate"><span class="pre">Newton</span></code>:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span>| Compatibility | {compatibility}`OpenUSD` {compatibility}`Newton` |
+</pre></div>
+</div>
+</section>
+<section id="tags">
+<h3>Tags<a class="headerlink" href="#tags" title="Link to this heading">#</a></h3>
+<p>Tags categorize requirements. Built-in values are <code class="docutils literal notranslate"><span class="pre">essential</span></code>, <code class="docutils literal notranslate"><span class="pre">correctness</span></code>, <code class="docutils literal notranslate"><span class="pre">limitation</span></code>, <code class="docutils literal notranslate"><span class="pre">high-quality</span></code>, <code class="docutils literal notranslate"><span class="pre">performance</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">unknown</span></code>. You can combine these with custom tags without registration:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span>| Tags | {tag}`correctness` {tag}`performance` {tag}`org.example.robotics` |
+</pre></div>
+</div>
+</section>
 </section>
 <section id="parameters">
 <h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h2>
@@ -626,15 +645,17 @@ for factory-specific bounding-box limits because different production lines can 
 changing the rule code.</p>
 <div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gu">## Parameters</span>
 
-| Parameter    | Type  | Default Value |
-|--------------|-------|---------------|
-| MAX_X_METERS | float | 6.0           |
-| MAX_Y_METERS | float | 6.0           |
-| MAX_Z_METERS | float | 4.0           |
+| Parameter         | Type                       | Default Value    |
+|-------------------|----------------------------|------------------|
+| MAX_X_METERS      | float                      | 6.0              |
+| MAX_PRIMS         | int                        | 1000             |
+| INCLUDE_CHILDREN  | bool                       | true             |
+| GRAVITY_DIRECTION | tuple[float, float, float] | (0.0, 0.0, -1.0) |
+| UP_AXIS           | enum(&quot;Y&quot;, &quot;Z&quot;)             | Z                |
 </pre></div>
 </div>
-<p>Supported parameter types are <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, and <code class="docutils literal notranslate"><span class="pre">enum(&quot;A&quot;,</span> <span class="pre">&quot;B&quot;,</span> <span class="pre">&quot;C&quot;)</span></code>. Default values are parsed into the
-generated package and can be overridden at runtime.</p>
+<p>Supported parameter types are <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">tuple[float,</span> <span class="pre">...]</span></code>, and <code class="docutils literal notranslate"><span class="pre">enum(&quot;A&quot;,</span> <span class="pre">&quot;B&quot;,</span> <span class="pre">&quot;C&quot;)</span></code>.
+Default values are parsed into the generated package and can be overridden at runtime.</p>
 </section>
 <section id="optional-sections">
 <h2>Optional Sections<a class="headerlink" href="#optional-sections" title="Link to this heading">#</a></h2>
@@ -771,7 +792,11 @@ limits. The default values below describe the placement envelope for one factory
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#required-sections">Required Sections</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata">Metadata</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata">Metadata</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#compatibility">Compatibility</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tags">Tags</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parameters">Parameters</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-sections">Optional Sections</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-example">Complete Example</a></li>
@@ -822,7 +847,7 @@ limits. The default values below describe the placement envelope for one factory
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

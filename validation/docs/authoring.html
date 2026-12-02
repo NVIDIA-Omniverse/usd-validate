@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Authoring rules &#8212; USD Validation NVIDIA</title>
+    <title>Authoring rules &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rules.html">Rules</a></li>
@@ -592,13 +593,13 @@
                   
   <section id="authoring-rules">
 <h1>Authoring rules<a class="headerlink" href="#authoring-rules" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> is rule-based: each check is a class that inspects a
+<p><code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> is rule-based: each check is a class that inspects a
 <code class="docutils literal notranslate"><span class="pre">Usd.Stage</span></code> (or its layers, prims, or package contents) and reports
-<a class="reference internal" href="api.html#usd_validation_nvidia.Issue" title="usd_validation_nvidia.Issue"><code class="xref py py-class docutils literal notranslate"><span class="pre">Issue</span></code></a> objects. This page shows how to write, register,
+<a class="reference internal" href="api.html#usd_validate.Issue" title="usd_validate.Issue"><code class="xref py py-class docutils literal notranslate"><span class="pre">Issue</span></code></a> objects. This page shows how to write, register,
 and distribute your own rules.</p>
 <section id="the-rule-interface">
 <h2>The rule interface<a class="headerlink" href="#the-rule-interface" title="Link to this heading">#</a></h2>
-<p>A rule subclasses <a class="reference internal" href="api.html#usd_validation_nvidia.BaseRule" title="usd_validation_nvidia.BaseRule"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRule</span></code></a> and overrides one or
+<p>A rule subclasses <a class="reference internal" href="api.html#usd_validate.BaseRule" title="usd_validate.BaseRule"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRule</span></code></a> and overrides one or
 more <code class="docutils literal notranslate"><span class="pre">Check*</span></code> callbacks. The engine invokes them as it walks an asset, so a rule only
 implements the callbacks it needs:</p>
 <p><code class="docutils literal notranslate"><span class="pre">BaseRuleChecker</span></code> remains available as a backward-compatible alias, but new rules should
@@ -647,21 +648,24 @@ subclass <code class="docutils literal notranslate"><span class="pre">BaseRule</
 <p>Report findings from inside a callback with the helper methods, in increasing severity:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">self._AddInfo(message,</span> <span class="pre">...)</span></code> - informational only.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">self._AddWarning(message,</span> <span class="pre">...)</span></code> - a non-blocking concern.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">self._AddWarning(message,</span> <span class="pre">...)</span></code> - a non-blocking concern, unless the requirement is listed in
+<code class="docutils literal notranslate"><span class="pre">fail_on_warning</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">self._AddFailedCheck(message,</span> <span class="pre">...)</span></code> - a normative failure.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">self._AddError(message,</span> <span class="pre">...)</span></code> - the rule itself could not run.</p></li>
 </ul>
 <p>Each accepts an <code class="docutils literal notranslate"><span class="pre">at=</span></code> location (a prim, property, layer, or other
-<a class="reference internal" href="api.html#usd_validation_nvidia.Identifier" title="usd_validation_nvidia.Identifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identifier</span></code></a>), an optional <code class="docutils literal notranslate"><span class="pre">code</span></code>, and an optional
+<a class="reference internal" href="api.html#usd_validate.Identifier" title="usd_validate.Identifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">Identifier</span></code></a>), an optional <code class="docutils literal notranslate"><span class="pre">code</span></code>, and an optional
 <code class="docutils literal notranslate"><span class="pre">requirement</span></code>. <code class="docutils literal notranslate"><span class="pre">_AddFailedCheck</span></code>, <code class="docutils literal notranslate"><span class="pre">_AddError</span></code>, and <code class="docutils literal notranslate"><span class="pre">_AddWarning</span></code> also take one or
 more <code class="docutils literal notranslate"><span class="pre">suggestion</span></code>s used for auto-fixing (see below); <code class="docutils literal notranslate"><span class="pre">_AddInfo</span></code> does not.</p>
+<p>When the rule has exactly one registered requirement, the helpers attach it automatically if
+<code class="docutils literal notranslate"><span class="pre">requirement</span></code> is omitted.</p>
 </section>
 <section id="registering-a-rule">
 <h2>Registering a rule<a class="headerlink" href="#registering-a-rule" title="Link to this heading">#</a></h2>
 <p>Decorate the class with <code class="xref py py-func docutils literal notranslate"><span class="pre">register_rule()</span></code> and a category
 name. Registered rules become part of every default <code class="docutils literal notranslate"><span class="pre">ValidationEngine</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pxr</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsdGeom</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">register_rule</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">register_rule</span>
 
 
 <span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;MyStudio&quot;</span><span class="p">)</span>
@@ -680,7 +684,7 @@ name. Registered rules become part of every default <code class="docutils litera
 </div>
 <p>Run it like any other rule; an engine created with no arguments discovers all registered
 rules:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
 
 <span class="n">engine</span> <span class="o">=</span> <span class="n">ValidationEngine</span><span class="p">()</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="s2">&quot;asset.usda&quot;</span><span class="p">)</span>
@@ -695,7 +699,7 @@ off on an engine, use <code class="xref py py-meth docutils literal notranslate"
 <h2>Running rules asynchronously<a class="headerlink" href="#running-rules-asynchronously" title="Link to this heading">#</a></h2>
 <p>Validation can also work asynchronously, to avoid blocking the calling thread:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_validation</span><span class="p">():</span>
     <span class="n">engine</span> <span class="o">=</span> <span class="n">ValidationEngine</span><span class="p">()</span>
@@ -706,10 +710,10 @@ off on an engine, use <code class="xref py py-meth docutils literal notranslate"
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">validate_async</span></code> also recursively validates folder/container URIs, which the blocking
 <code class="docutils literal notranslate"><span class="pre">validate()</span></code> method does not support. For per-asset and progress callbacks while a folder is
-being validated, use <a class="reference internal" href="api.html#usd_validation_nvidia.ValidationEngine.validate_with_callbacks" title="usd_validation_nvidia.ValidationEngine.validate_with_callbacks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">validate_with_callbacks()</span></code></a>,
+being validated, use <a class="reference internal" href="api.html#usd_validate.ValidationEngine.validate_with_callbacks" title="usd_validate.ValidationEngine.validate_with_callbacks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">validate_with_callbacks()</span></code></a>,
 which returns an <code class="docutils literal notranslate"><span class="pre">asyncio.Task</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">AssetProgress</span><span class="p">,</span> <span class="n">Results</span><span class="p">,</span> <span class="n">ValidationEngine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">AssetProgress</span><span class="p">,</span> <span class="n">Results</span><span class="p">,</span> <span class="n">ValidationEngine</span>
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_validation</span><span class="p">():</span>
     <span class="n">engine</span> <span class="o">=</span> <span class="n">ValidationEngine</span><span class="p">()</span>
@@ -736,7 +740,7 @@ async lookup from inside the callback itself:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pxr</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsdGeom</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">register_rule</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">register_rule</span>
 
 
 <span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;MyStudio&quot;</span><span class="p">)</span>
@@ -761,10 +765,10 @@ this rule: it works under the blocking <code class="docutils literal notranslate
 </section>
 <section id="providing-an-auto-fix">
 <h2>Providing an auto-fix<a class="headerlink" href="#providing-an-auto-fix" title="Link to this heading">#</a></h2>
-<p>Attach a <a class="reference internal" href="api.html#usd_validation_nvidia.Suggestion" title="usd_validation_nvidia.Suggestion"><code class="xref py py-class docutils literal notranslate"><span class="pre">Suggestion</span></code></a> to an issue to make it fixable.
-<a class="reference internal" href="api.html#usd_validation_nvidia.IssueFixer" title="usd_validation_nvidia.IssueFixer"><code class="xref py py-class docutils literal notranslate"><span class="pre">IssueFixer</span></code></a> applies the suggestion to the stage and
+<p>Attach a <a class="reference internal" href="api.html#usd_validate.Suggestion" title="usd_validate.Suggestion"><code class="xref py py-class docutils literal notranslate"><span class="pre">Suggestion</span></code></a> to an issue to make it fixable.
+<a class="reference internal" href="api.html#usd_validate.IssueFixer" title="usd_validate.IssueFixer"><code class="xref py py-class docutils literal notranslate"><span class="pre">IssueFixer</span></code></a> applies the suggestion to the stage and
 writes the result back:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">IssueFixer</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">IssueFixer</span>
 
 <span class="n">fixer</span> <span class="o">=</span> <span class="n">IssueFixer</span><span class="p">(</span><span class="s2">&quot;asset.usda&quot;</span><span class="p">)</span>
 <span class="n">fixer</span><span class="o">.</span><span class="n">fix</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">issues</span><span class="p">())</span>
@@ -775,26 +779,149 @@ writes the result back:</p>
 </section>
 <section id="wrapping-a-native-usd-validator">
 <h2>Wrapping a native USD validator<a class="headerlink" href="#wrapping-a-native-usd-validator" title="Link to this heading">#</a></h2>
-<p>OpenUSD ships its own <code class="docutils literal notranslate"><span class="pre">UsdValidation</span></code> validators. Rather than reimplement one, subclass
-<code class="xref py py-class docutils literal notranslate"><span class="pre">UsdValidatorAdapter</span></code> and name the validator to expose it
-as a rule:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_rule</span><span class="p">,</span> <span class="n">UsdValidatorAdapter</span>
+<p>OpenUSD ships its own <code class="docutils literal notranslate"><span class="pre">UsdValidation</span></code> validators. To expose one as a rule, subclass
+<code class="xref py py-class docutils literal notranslate"><span class="pre">UsdValidatorAdapter</span></code> and provide its name:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_rule</span><span class="p">,</span> <span class="n">UsdValidatorAdapter</span>
 
 
-<span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="s2">&quot;usdUtilsValidators:UsdzPackageValidator&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">UsdValidatorAdapter</span><span class="p">)</span>
+<span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UsdzPackageValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
         <span class="k">return</span> <span class="s2">&quot;usdUtilsValidators:UsdzPackageValidator&quot;</span>
 </pre></div>
 </div>
+<p>If that validator may be unavailable and there is no fallback, you can skip registration
+statically when it is absent:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">,</span> <span class="n">skip</span><span class="o">=</span><span class="s2">&quot;usdUtilsValidators:UsdzPackageValidator&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">UsdValidatorAdapter</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">UsdzPackageValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;usdUtilsValidators:UsdzPackageValidator&quot;</span>
+</pre></div>
+</div>
+<p>This evaluates the condition when the module is imported, so use it only when
+the required plugins and dependencies are already available.</p>
+<p>Alternatively, skip execution at runtime with a callable condition, allowing plugins
+to register their validators first. The rule remains registered and produces an
+informational issue when skipped. Omit <code class="docutils literal notranslate"><span class="pre">reason</span></code> to skip silently:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">skip_unless</span>
+
+
+<span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">)</span>
+<span class="nd">@skip_unless</span><span class="p">(</span>
+    <span class="k">lambda</span><span class="p">:</span> <span class="n">UsdzPackageValidator</span><span class="o">.</span><span class="n">is_implemented</span><span class="p">(),</span>
+    <span class="n">reason</span><span class="o">=</span><span class="s2">&quot;Native USDZ package validator is unavailable&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">UsdzPackageValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;usdUtilsValidators:UsdzPackageValidator&quot;</span>
+</pre></div>
+</div>
+<p>For a Python prim validator, set <code class="docutils literal notranslate"><span class="pre">task</span></code> to the same function passed to
+<code class="docutils literal notranslate"><span class="pre">UsdValidation.ValidationRegistry.RegisterPrimValidator</span></code> on releases that support registration:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MyPrimValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">my_function</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;myValidators:MyPrimValidator&quot;</span>
+</pre></div>
+</div>
+<p>When registered, the adapter uses the <code class="docutils literal notranslate"><span class="pre">UsdValidation</span></code> validator. On older releases that cannot register Python
+validators, it calls <code class="docutils literal notranslate"><span class="pre">my_function(prim,</span> <span class="pre">time_range)</span></code> directly with a full validation time range and converts its errors
+to issues. Keep this rule enabled so the task can run on those releases.</p>
+<section id="fixing-wrapped-validator-errors">
+<h3>Fixing wrapped validator errors<a class="headerlink" href="#fixing-wrapped-validator-errors" title="Link to this heading">#</a></h3>
+<p>If a native validator already provides fixers, the adapter exposes them as suggestions automatically. For example,
+<code class="docutils literal notranslate"><span class="pre">MaterialBindingApiAppliedValidator</span></code> provides a fixer that applies the missing <code class="docutils literal notranslate"><span class="pre">MaterialBindingAPI</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_rule</span><span class="p">,</span> <span class="n">UsdValidatorAdapter</span>
+
+
+<span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Material&quot;</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MaterialBindingApiAppliedValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;usdShadeValidators:MaterialBindingApiAppliedValidator&quot;</span>
+</pre></div>
+</div>
+<p>No Python fixer declaration is needed in this case. Each suggestion uses the native fixer’s description. <code class="docutils literal notranslate"><span class="pre">IssueFixer</span></code> and
+<code class="docutils literal notranslate"><span class="pre">usd-validate</span> <span class="pre">--fix</span></code> apply the default suggestion in the selected edit target, checking <code class="docutils literal notranslate"><span class="pre">CanApplyFix</span></code> before
+calling <code class="docutils literal notranslate"><span class="pre">ApplyFix</span></code>. Native fixer support requires an OpenUSD release exposing <code class="docutils literal notranslate"><span class="pre">GetFixersByErrorName()</span></code>.</p>
+<p>For Python fixes that work on older OpenUSD releases and with <code class="docutils literal notranslate"><span class="pre">task</span></code>, declare <code class="docutils literal notranslate"><span class="pre">fixers</span></code> on the adapter:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_rule</span><span class="p">,</span> <span class="n">UsdValidatorAdapter</span><span class="p">,</span> <span class="n">ValidatorFixer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">my_plugin.checks</span><span class="w"> </span><span class="kn">import</span> <span class="n">can_round_up_size</span><span class="p">,</span> <span class="n">check_even_size</span><span class="p">,</span> <span class="n">round_up_size</span>
+
+
+<span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EvenSizeValidator</span><span class="p">(</span><span class="n">UsdValidatorAdapter</span><span class="p">):</span>
+    <span class="n">task</span> <span class="o">=</span> <span class="n">check_even_size</span>
+    <span class="n">fixers</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">ValidatorFixer</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">&quot;RoundUpToEven&quot;</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Round size up to the next even number.&quot;</span><span class="p">,</span>
+            <span class="n">fix</span><span class="o">=</span><span class="n">round_up_size</span><span class="p">,</span>
+            <span class="n">error_name</span><span class="o">=</span><span class="s2">&quot;OddSize&quot;</span><span class="p">,</span>
+            <span class="n">can_apply</span><span class="o">=</span><span class="n">can_round_up_size</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validator_name</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">&quot;myValidators:EvenSize&quot;</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">fixers</span></code> accepts a sequence of objects matching <code class="xref py py-class docutils literal notranslate"><span class="pre">ValidatorFixerProtocol</span></code>.
+Use <code class="xref py py-class docutils literal notranslate"><span class="pre">ValidatorFixer</span></code> or custom records with the same readable attributes,
+such as frozen dataclasses or <code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code> instances; no inheritance or import of <code class="docutils literal notranslate"><span class="pre">usd_validate</span></code> is required
+where custom records are declared. Set <code class="docutils literal notranslate"><span class="pre">can_apply</span></code> to <code class="docutils literal notranslate"><span class="pre">None</span></code> when no check is needed.</p>
+<p>Declarations whose <code class="docutils literal notranslate"><span class="pre">error_name</span></code> is empty or matches <code class="docutils literal notranslate"><span class="pre">error.GetName()</span></code> become suggestions, using their own <code class="docutils literal notranslate"><span class="pre">description</span></code>.
+An empty <code class="docutils literal notranslate"><span class="pre">error_name</span></code> allows a fixer to handle any error from the validator.
+The optional <code class="docutils literal notranslate"><span class="pre">can_apply</span></code> callback checks applicability immediately before applying a fix in the selected edit target.
+Both callbacks receive <code class="docutils literal notranslate"><span class="pre">(error,</span> <span class="pre">edit_target,</span> <span class="pre">time_code)</span></code>;
+<code class="docutils literal notranslate"><span class="pre">fix</span></code> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> on success, and <code class="docutils literal notranslate"><span class="pre">can_apply</span></code> returns whether the fix applies. The adapter uses
+<code class="docutils literal notranslate"><span class="pre">Usd.TimeCode.Default()</span></code>.</p>
+<p>Suggestions are filtered by error name without checking the current edit target, so they remain available if a different
+target is selected later. The <code class="docutils literal notranslate"><span class="pre">can_apply</span></code> callback should inspect the error without modifying the asset.</p>
+<p>On OpenUSD 26.11 and newer, register the same functions with <code class="docutils literal notranslate"><span class="pre">UsdValidation</span></code>. Assuming <code class="docutils literal notranslate"><span class="pre">check_even_size</span></code> returns
+an <code class="docutils literal notranslate"><span class="pre">OddSize</span></code> error:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pxr</span><span class="w"> </span><span class="kn">import</span> <span class="n">UsdValidation</span>
+
+
+<span class="n">native_fixer</span> <span class="o">=</span> <span class="n">UsdValidation</span><span class="o">.</span><span class="n">ValidationFixer</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;RoundUpToEven&quot;</span><span class="p">,</span>
+    <span class="n">description</span><span class="o">=</span><span class="n">round_up_size</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
+    <span class="n">fixerImplFn</span><span class="o">=</span><span class="n">round_up_size</span><span class="p">,</span>
+    <span class="n">canApplyFn</span><span class="o">=</span><span class="k">lambda</span> <span class="n">error</span><span class="p">,</span> <span class="n">edit_target</span><span class="p">,</span> <span class="n">time_code</span><span class="p">:</span> <span class="n">error</span><span class="o">.</span><span class="n">GetName</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;OddSize&quot;</span><span class="p">,</span>
+    <span class="n">errorName</span><span class="o">=</span><span class="s2">&quot;OddSize&quot;</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">UsdValidation</span><span class="o">.</span><span class="n">ValidationRegistry</span><span class="p">()</span><span class="o">.</span><span class="n">RegisterPrimValidator</span><span class="p">(</span>
+    <span class="n">UsdValidation</span><span class="o">.</span><span class="n">ValidatorMetadata</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">EvenSizeValidator</span><span class="o">.</span><span class="n">validator_name</span><span class="p">(),</span>
+        <span class="n">doc</span><span class="o">=</span><span class="s2">&quot;Size must be even.&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">check_even_size</span><span class="p">,</span>
+    <span class="n">fixers</span><span class="o">=</span><span class="p">[</span><span class="n">native_fixer</span><span class="p">],</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Keep <code class="docutils literal notranslate"><span class="pre">task</span></code> and <code class="docutils literal notranslate"><span class="pre">fixers</span></code> on the adapter to support older releases. Native fixers take precedence, so the fix is offered
+only once.</p>
+<p>A rejected fix, a false return value, or an exception is reported as a failed fix. Native <code class="docutils literal notranslate"><span class="pre">ApplyFix</span></code> saves its target
+layer on success, so those changes may already be on disk before <code class="docutils literal notranslate"><span class="pre">IssueFixer.save()</span></code> is called.</p>
+<p>Override <code class="docutils literal notranslate"><span class="pre">_get_suggestions(self,</span> <span class="pre">error)</span></code> to return custom suggestions or extend the native
+suggestions with <code class="docutils literal notranslate"><span class="pre">yield</span> <span class="pre">from</span> <span class="pre">super()._get_suggestions(error)</span></code>. Suggestions are attached while converting errors,
+so subclasses do not need to rewrite <code class="docutils literal notranslate"><span class="pre">GetIssues()</span></code>.</p>
+</section>
 </section>
 <section id="running-a-callback-in-a-process-pool">
 <h2>Running a callback in a process pool<a class="headerlink" href="#running-a-callback-in-a-process-pool" title="Link to this heading">#</a></h2>
 <p>By default every rule callback runs in the calling process. Decorate a callback with
 <code class="xref py py-func docutils literal notranslate"><span class="pre">multiprocess_safe()</span></code> to declare it eligible for the
 process pool that <code class="docutils literal notranslate"><span class="pre">--process</span> <span class="pre">COUNT</span></code> enables:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">multiprocess_safe</span><span class="p">,</span> <span class="n">register_rule</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseRule</span><span class="p">,</span> <span class="n">multiprocess_safe</span><span class="p">,</span> <span class="n">register_rule</span>
 
 
 <span class="nd">@register_rule</span><span class="p">(</span><span class="s2">&quot;Basic&quot;</span><span class="p">)</span>
@@ -822,10 +949,10 @@ safe to mark, because the stage does not cross the process boundary.</p>
 <section id="distributing-rules-as-a-plugin">
 <h2>Distributing rules as a plugin<a class="headerlink" href="#distributing-rules-as-a-plugin" title="Link to this heading">#</a></h2>
 <p>Rules register when their module is imported. To ship rules in your own package so they
-load automatically, expose a plugin through the <code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code> entry-point group;
+load automatically, expose a plugin through the <code class="docutils literal notranslate"><span class="pre">usd_validate</span></code> entry-point group;
 the plugin manager discovers it at startup:</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># pyproject.toml of your rule package</span>
-<span class="k">[project.entry-points.</span><span class="s2">&quot;usd_validation_nvidia&quot;</span><span class="k">]</span>
+<span class="k">[project.entry-points.</span><span class="s2">&quot;usd_validate&quot;</span><span class="k">]</span>
 <span class="n">my_studio_rules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_studio_rules:Plugin&quot;</span>
 </pre></div>
 </div>
@@ -833,17 +960,17 @@ the plugin manager discovers it at startup:</p>
 <code class="docutils literal notranslate"><span class="pre">on_startup()</span></code> hook, where you import or register your rule modules, and an
 <code class="docutils literal notranslate"><span class="pre">on_shutdown()</span></code> hook. <code class="xref py py-class docutils literal notranslate"><span class="pre">DefaultPlugin</span></code> is the built-in
 reference implementation. The legacy <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> group is also scanned for
-backward compatibility, but new plugins should use <code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code>.</p>
+backward compatibility, but new plugins should use <code class="docutils literal notranslate"><span class="pre">usd_validate</span></code>.</p>
 </section>
 <section id="loading-authored-specs-and-loose-rules">
 <h2>Loading authored specs and loose rules<a class="headerlink" href="#loading-authored-specs-and-loose-rules" title="Link to this heading">#</a></h2>
 <p>For applications that load authored profile/specification content at runtime, use
-<code class="docutils literal notranslate"><span class="pre">usd_profiles_nvidia.SpecificationsLoader</span></code> to parse the content and
-<a class="reference internal" href="api.html#usd_validation_nvidia.register_content" title="usd_validation_nvidia.register_content"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_content()</span></code></a> to register its requirement
+<code class="docutils literal notranslate"><span class="pre">usd_profiles.SpecificationsLoader</span></code> to parse the content and
+<a class="reference internal" href="api.html#usd_validate.register_content" title="usd_validate.register_content"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_content()</span></code></a> to register its requirement
 definitions, capabilities, features, and profiles. Loose Python validator modules have a
-separate lifecycle token from <a class="reference internal" href="api.html#usd_validation_nvidia.register_validation_modules" title="usd_validation_nvidia.register_validation_modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_validation_modules()</span></code></a>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_profiles_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpecificationsLoader</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+separate lifecycle token from <a class="reference internal" href="api.html#usd_validate.register_validation_modules" title="usd_validate.register_validation_modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_validation_modules()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_profiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpecificationsLoader</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">register_content</span><span class="p">,</span>
     <span class="n">register_validation_modules</span><span class="p">,</span>
     <span class="n">unregister_content</span><span class="p">,</span>
@@ -925,7 +1052,10 @@ shutdown code can unregister exactly what it previously loaded.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#registering-a-rule">Registering a rule</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-rules-asynchronously">Running rules asynchronously</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#providing-an-auto-fix">Providing an auto-fix</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-a-native-usd-validator">Wrapping a native USD validator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wrapping-a-native-usd-validator">Wrapping a native USD validator</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixing-wrapped-validator-errors">Fixing wrapped validator errors</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-a-callback-in-a-process-pool">Running a callback in a process pool</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#distributing-rules-as-a-plugin">Distributing rules as a plugin</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#loading-authored-specs-and-loose-rules">Loading authored specs and loose rules</a></li>
@@ -976,7 +1106,7 @@ shutdown code can unregister exactly what it previously loaded.</p>
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

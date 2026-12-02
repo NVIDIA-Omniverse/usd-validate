@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Features &#8212; USD Validation NVIDIA</title>
+    <title>Features &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -486,6 +486,7 @@
 
 
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/cli.html">Command Line Interface</a></li>
+
 
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/categories.html">Categories</a></li>
@@ -637,11 +638,29 @@ by the feature overrides the requirement’s default. Parameters are matched by 
 <p>Parsing exposes the parameters as <code class="docutils literal notranslate"><span class="pre">Feature.parameters</span></code>. The type is declared again in the feature; it is not yet
 checked against the requirement declaration, and the override is not yet applied to the requirement.</p>
 </section>
+<section id="fail-on-warning">
+<h2>Fail on Warning<a class="headerlink" href="#fail-on-warning" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">Fail</span> <span class="pre">on</span> <span class="pre">warning</span></code> section selects requirements whose warnings should fail validation while retaining their warning
+severity:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gu">## Fail on warning</span>
+
+<span class="k">-</span><span class="w"> </span>GEOMETRY.001
+</pre></div>
+</div>
+<p>Each entry names one of the feature’s own requirements. A code uses the version selected in <code class="docutils literal notranslate"><span class="pre">Requirements</span></code>; an explicit
+<code class="docutils literal notranslate"><span class="pre">code&#64;version</span></code> must match it. Dependencies define their own policies. For multi-version features, place the section
+under the relevant <code class="docutils literal notranslate"><span class="pre">Version</span></code> heading. Omitting the section selects no requirements for this policy.</p>
+<p>In TOML and JSON descriptors, use a <code class="docutils literal notranslate"><span class="pre">fail_on_warning</span></code> list with the same requirement references:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">requirements</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;GEOMETRY.001@1.0.0&quot;</span><span class="p">]</span>
+<span class="n">fail_on_warning</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;GEOMETRY.001&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
 <section id="configuration-pattern">
 <h2>Configuration Pattern<a class="headerlink" href="#configuration-pattern" title="Link to this heading">#</a></h2>
 <p>The feature selects the parameterized requirement; the requirement supplies default values. Runtime callers can then
 override those values:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nvidia_usd_validate<span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>usd-validate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--feature<span class="w"> </span>com.example.factory.factory_bounds<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--parameter<span class="w"> </span><span class="nv">MAX_X_METERS</span><span class="o">=</span><span class="m">4</span>.0<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--parameter<span class="w"> </span><span class="nv">MAX_Y_METERS</span><span class="o">=</span><span class="m">3</span>.0<span class="w"> </span><span class="se">\</span>
@@ -719,6 +738,7 @@ new feature version at that requirement.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata">Metadata</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parameters">Parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fail-on-warning">Fail on Warning</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration-pattern">Configuration Pattern</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-example">Complete Example</a></li>
 </ul>
@@ -768,7 +788,7 @@ new feature version at that requirement.</p>
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Capabilities &#8212; USD Validation NVIDIA</title>
+    <title>Capabilities &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../validation/docs/rules.html">Rules</a></li>
@@ -607,8 +608,47 @@ time without changing the profile structure.</p>
         factory-boundable-size.md
 </pre></div>
 </div>
-<p>The capability parser discovers requirement files below the <code class="docutils literal notranslate"><span class="pre">requirements/</span></code> directory and the <code class="docutils literal notranslate"><span class="pre">requirements-table</span></code>
-directive renders them in documentation.</p>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<section id="markdown-links">
+<h3>Markdown links<a class="headerlink" href="#markdown-links" title="Link to this heading">#</a></h3>
+<p>Use a Markdown list to select specific requirement files and display their links on GitHub or GitLab:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gu">## Requirements</span>
+
+<span class="k">-</span><span class="w"> </span>[<span class="nt">Factory boundable size</span>](<span class="na">requirements/factory-boundable-size.md</span>)
+</pre></div>
+</div>
+</section>
+<section id="requirements-table">
+<h3>Requirements table<a class="headerlink" href="#requirements-table" title="Link to this heading">#</a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">requirements-table</span></code> to include the sibling <code class="docutils literal notranslate"><span class="pre">requirements/</span></code> directory and render a table in Sphinx:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gu">## Requirements</span>
+
+```{requirements-table}
+```
+</pre></div>
+</div>
+</section>
+<section id="default-to-the-requirements-directory">
+<h3>Default to the requirements directory<a class="headerlink" href="#default-to-the-requirements-directory" title="Link to this heading">#</a></h3>
+<p>Omit the <code class="docutils literal notranslate"><span class="pre">##</span> <span class="pre">Requirements</span></code> section. The parser loads every requirement in the sibling <code class="docutils literal notranslate"><span class="pre">requirements/</span></code> directory shown
+above.</p>
+<p>When more than one form is present, the Markdown list takes precedence over the directive, which takes precedence
+over the directory fallback.</p>
+</section>
+</section>
+<section id="fail-on-warning">
+<h2>Fail on Warning<a class="headerlink" href="#fail-on-warning" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">Fail</span> <span class="pre">on</span> <span class="pre">warning</span></code> section selects requirements whose warnings should fail validation while retaining their warning
+severity:</p>
+<div class="highlight-markdown notranslate"><div class="highlight"><pre><span></span><span class="gu">## Fail on warning</span>
+
+<span class="k">-</span><span class="w"> </span>GEOMETRY.001
+</pre></div>
+</div>
+<p>Each entry names one of the capability’s own requirements. A code uses that requirement’s version; an explicit
+<code class="docutils literal notranslate"><span class="pre">code&#64;version</span></code> must match it. Omitting the section selects no requirements for this policy.</p>
 </section>
 <section id="capability-markdown">
 <h2>Capability Markdown<a class="headerlink" href="#capability-markdown" title="Link to this heading">#</a></h2>
@@ -689,6 +729,13 @@ scenes.
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#file-structure">File Structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#markdown-links">Markdown links</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements-table">Requirements table</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#default-to-the-requirements-directory">Default to the requirements directory</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fail-on-warning">Fail on Warning</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#capability-markdown">Capability Markdown</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generated-python">Generated Python</a></li>
 </ul>
@@ -738,7 +785,7 @@ scenes.
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Installation &#8212; USD Validation NVIDIA</title>
+    <title>Installation &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,13 +69,13 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Python API" href="api.html" />
-    <link rel="prev" title="USD Validation NVIDIA" href="../../index.html" />
+    <link rel="prev" title="USD Validate" href="../../index.html" />
 
 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rules.html">Rules</a></li>
@@ -592,10 +593,10 @@
                   
   <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> is a pure-Python package for validating OpenUSD assets.</p>
+<p><code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> is a pure-Python package for validating OpenUSD assets.</p>
 <section id="from-pypi">
 <h2>From PyPI<a class="headerlink" href="#from-pypi" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>usd-validate
 </pre></div>
 </div>
 </section>
@@ -603,19 +604,19 @@
 <h2>Optional dependencies<a class="headerlink" href="#optional-dependencies" title="Link to this heading">#</a></h2>
 <p>The core package does not pin a USD provider. Optional extras are available:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Bundle usd-core (when OpenUSD is not already provided by your environment)</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usd<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usd<span class="o">]</span>
 
 <span class="c1"># Bundle usd-exchange (when USD Exchange is not already provided by your environment)</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usdex<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usdex<span class="o">]</span>
 
 <span class="c1"># Add NumPy, used to accelerate some geometry checks</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>numpy<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>numpy<span class="o">]</span>
 
 <span class="c1"># Both usd and NumPy</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usd,numpy<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usd,numpy<span class="o">]</span>
 
 <span class="c1"># Both usdex and NumPy</span>
-pip<span class="w"> </span>install<span class="w"> </span>usd-validation-nvidia<span class="o">[</span>usdex,numpy<span class="o">]</span>
+pip<span class="w"> </span>install<span class="w"> </span>usd-validate<span class="o">[</span>usdex,numpy<span class="o">]</span>
 </pre></div>
 </div>
 <p>Do not install both <code class="docutils literal notranslate"><span class="pre">[usd]</span></code> and <code class="docutils literal notranslate"><span class="pre">[usdex]</span></code> in the same environment. Skip both
@@ -625,11 +626,11 @@ use <code class="docutils literal notranslate"><span class="pre">[usd]</span></c
 </section>
 <section id="verifying-the-installation">
 <h2>Verifying the installation<a class="headerlink" href="#verifying-the-installation" title="Link to this heading">#</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nvidia_usd_validate<span class="w"> </span>--version
-nvidia_usd_validate<span class="w"> </span>--help
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>usd-validate<span class="w"> </span>--version
+usd-validate<span class="w"> </span>--help
 </pre></div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validation_nvidia</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">usd_validate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationEngine</span>
 
 <span class="n">engine</span> <span class="o">=</span> <span class="n">ValidationEngine</span><span class="p">()</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">engine</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="s2">&quot;path/to/asset.usda&quot;</span><span class="p">)</span>
@@ -641,17 +642,17 @@ nvidia_usd_validate<span class="w"> </span>--help
 </section>
 <section id="building-from-source">
 <h2>Building from source<a class="headerlink" href="#building-from-source" title="Link to this heading">#</a></h2>
-<p>The package ships a generated <code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia.capabilities</span></code> module, produced from
-the requirement specs in <code class="docutils literal notranslate"><span class="pre">specs/</span></code> by <code class="docutils literal notranslate"><span class="pre">usd-profiles-nvidia</span></code> (developed in-repo under
+<p>The package ships a generated <code class="docutils literal notranslate"><span class="pre">usd_validate.capabilities</span></code> module, produced from
+the requirement specs in <code class="docutils literal notranslate"><span class="pre">specs/</span></code> by <code class="docutils literal notranslate"><span class="pre">usd-profiles</span></code> (developed in-repo under
 <code class="docutils literal notranslate"><span class="pre">profiles/</span></code>). To build a wheel from a checkout, generate the capabilities package first,
 then build:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--no-project<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--with<span class="w"> </span>./profiles<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>python<span class="w"> </span>-m<span class="w"> </span>usd_profiles_nvidia.codegen<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python<span class="w"> </span>-m<span class="w"> </span>usd_profiles.codegen<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--docs-root<span class="w"> </span>specs<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--destination-dir<span class="w"> </span>validation/src<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--package-name<span class="w"> </span>usd_validation_nvidia.capabilities<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--package-name<span class="w"> </span>usd_validate.capabilities<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--reverse-domain<span class="w"> </span>com.nvidia.usd
 
 uv<span class="w"> </span>build<span class="w"> </span>--all-packages<span class="w"> </span>-o<span class="w"> </span>dist
@@ -678,7 +679,7 @@ full local development setup.</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">USD Validation NVIDIA</p>
+        <p class="prev-next-title">USD Validate</p>
       </div>
     </a>
     <a class="right-next"
@@ -762,7 +763,7 @@ full local development setup.</p>
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

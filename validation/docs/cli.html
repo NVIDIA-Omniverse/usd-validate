@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Command Line Interface &#8212; USD Validation NVIDIA</title>
+    <title>Command Line Interface &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rules.html">Rules</a></li>
@@ -593,7 +594,7 @@
   <section id="command-line-interface">
 <h1>Command Line Interface<a class="headerlink" href="#command-line-interface" title="Link to this heading">#</a></h1>
 <dl class="simple">
-<dt>usage: nvidia_usd_validate [-h] [–version] [-e] [-r RULE] [-D RULE] [-c CATEGORY]</dt><dd><p>[–disable-category CATEGORY] [–requirement REQUIREMENT]
+<dt>usage: usd-validate [-h] [–version] [-e] [-r RULE] [-D RULE] [-c CATEGORY]</dt><dd><p>[–disable-category CATEGORY] [–requirement REQUIREMENT]
 [–capability CAPABILITY] [–feature FEATURE]
 [–disable-feature FEATURE] [–profile PROFILE]
 [–disable-profile PROFILE] [–parameter PARAMETER]
@@ -893,7 +894,8 @@ prior to launching this tool.</p>
 </dd>
 <dt><kbd><span class="option">--parameter <var>PARAMETER</var></span></kbd></dt>
 <dd><div class="line-block">
-<div class="line">Parameter to override in NAME=VALUE format. Can be specified multiple times. (default: [])</div>
+<div class="line">Parameter to override in NAME=VALUE format. Can be specified multiple times.</div>
+<div class="line">VALUE can also be a tuple of floats, for example (0.0, 1.0) for a tuple of two values. (default: [])</div>
 </div>
 </dd>
 <dt><kbd><span class="option">-f</span>, <span class="option">--fix</span>, <span class="option">--no-fix</span></kbd></dt>
@@ -958,12 +960,19 @@ prior to launching this tool.</p>
 </dd>
 </dl>
 </section>
+<section id="tuple-parameter-overrides">
+<h1>Tuple parameter overrides<a class="headerlink" href="#tuple-parameter-overrides" title="Link to this heading">#</a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">--parameter</span> <span class="pre">'physics:gravityDirection=(0.0,0.0,-1.0)'</span></code> to override a <code class="docutils literal notranslate"><span class="pre">tuple[float,</span> <span class="pre">float,</span> <span class="pre">float]</span></code> parameter.
+Array syntax such as <code class="docutils literal notranslate"><span class="pre">[0.0,0.0,-1.0]</span></code> is also accepted and converted to a tuple. Tuples may have any length;
+use <code class="docutils literal notranslate"><span class="pre">()</span></code> for an empty tuple or <code class="docutils literal notranslate"><span class="pre">(1.0,)</span></code> for a single element. Quote the full <code class="docutils literal notranslate"><span class="pre">NAME=VALUE</span></code> argument as
+needed by your shell. Elements must be numbers; integers are converted to floats.</p>
+</section>
 <section id="multiprocess-validation">
 <h1>Multiprocess validation<a class="headerlink" href="#multiprocess-validation" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">--process</span> <span class="pre">COUNT</span></code> runs rule callbacks that are marked multiprocess-safe in a
 process pool of at most <code class="docutils literal notranslate"><span class="pre">COUNT</span></code> workers. The default, <code class="docutils literal notranslate"><span class="pre">0</span></code>, disables process
 runners entirely and leaves the existing inline and thread routing unchanged.</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>nvidia_usd_validate<span class="w"> </span>--process<span class="w"> </span><span class="m">2</span><span class="w"> </span>asset.usd
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>usd-validate<span class="w"> </span>--process<span class="w"> </span><span class="m">2</span><span class="w"> </span>asset.usd
 </pre></div>
 </div>
 <p>This feature is <strong>experimental</strong>. Two things follow from that, and both matter
@@ -979,7 +988,7 @@ them off. Assets with many sublayers benefit most.</p></li>
 </ul>
 <p>The same setting is available through the Python API as
 <code class="docutils literal notranslate"><span class="pre">ValidationEngine(processes=COUNT)</span></code>.</p>
-<p>See <a class="reference external" href="https://github.com/NVIDIA-Omniverse/usd-validation-nvidia">https://github.com/NVIDIA-Omniverse/usd-validation-nvidia</a> for more details.</p>
+<p>See <a class="reference external" href="https://github.com/NVIDIA-Omniverse/usd-validate">https://github.com/NVIDIA-Omniverse/usd-validate</a> for more details.</p>
 </section>
 
 
@@ -1032,6 +1041,7 @@ them off. Assets with many sublayers benefit most.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Command Line Interface</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#tuple-parameter-overrides">Tuple parameter overrides</a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#multiprocess-validation">Multiprocess validation</a></li>
 </ul>
 
@@ -1081,7 +1091,7 @@ them off. Assets with many sublayers benefit most.</p></li>
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

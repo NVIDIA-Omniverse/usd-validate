@@ -1,0 +1,15 @@
+{
+    "profile": {
+        "id": "descriptor",
+        "version": "1.0.0",
+        "name": null,
+        "description": null,
+        "requirements": [],
+        "capabilities": [],
+        "features": [],
+        "metadata": {
+            "path": "profiles/tests/resources/fail-on-warning-spec/features/descriptor.html",
+            "internal_path": "profiles/tests/resources/fail-on-warning-spec/features/descriptor.md"
+        }
+    }
+}

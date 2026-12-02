@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Migrating from omniverse-asset-validator &#8212; USD Validation NVIDIA</title>
+    <title>Migrating from omniverse-asset-validator &#8212; USD Validate</title>
   
   
   
@@ -35,7 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/nvidia-sphinx-theme.css?v=933278ad" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=767de534" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=e1c02e80" />
+    <link rel="stylesheet" type="text/css" href="../../_static/_style.css?v=a696eb04" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
   
   <!-- So that users can add custom icons -->
@@ -47,7 +47,7 @@
 
 
     <script rel="preload" src="../../_static/modal-table.js"></script>
-    <script src="../../_static/documentation_options.js?v=9d1896fa"></script>
+    <script src="../../_static/documentation_options.js?v=e14a22bc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.17.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.23.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.24.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -75,7 +75,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
-    <meta name="docbuild:last-update" content="Oct 27, 2026"/>
+    <meta name="docbuild:last-update" content="Dec 02, 2026"/>
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -150,11 +150,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a></div>
     
@@ -337,11 +337,11 @@
       
     
     
-    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validation NVIDIA - Home"/>
-    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validation NVIDIA - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="USD Validate - Home"/>
+    <img src="../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="USD Validate - Home"/>
   
   
-    <p class="title logo__title">USD Validation NVIDIA</p>
+    <p class="title logo__title">USD Validate</p>
   
 </a>
 
@@ -487,6 +487,7 @@
 
 <li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line Interface</a></li>
 
+
 <li class="toctree-l1"><a class="reference internal" href="authoring.html">Authoring Rules</a></li>
 <li class="toctree-l1"><a class="reference internal" href="categories.html">Categories</a></li>
 <li class="toctree-l1"><a class="reference internal" href="rules.html">Rules</a></li>
@@ -592,7 +593,7 @@
                   
   <section id="migrating-from-omniverse-asset-validator">
 <h1>Migrating from omniverse-asset-validator<a class="headerlink" href="#migrating-from-omniverse-asset-validator" title="Link to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> is the successor to the <code class="docutils literal notranslate"><span class="pre">omniverse-asset-validator</span></code> (OAV)
+<p><code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> is the successor to the <code class="docutils literal notranslate"><span class="pre">omniverse-asset-validator</span></code> (OAV)
 Python module. The engine, rule interface, and CLI are the same; only the package and
 import names change, and compatibility shims keep most existing code working.</p>
 <section id="what-changed">
@@ -604,21 +605,21 @@ import names change, and compatibility shims keep most existing code working.</p
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>omniverse-asset-validator</p></th>
-<th class="head"><p>usd-validation-nvidia</p></th>
+<th class="head"><p>usd-validate</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">omniverse-asset-validator</span></code> (Kit extension / <code class="docutils literal notranslate"><span class="pre">omni</span></code> package)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> - a standalone, pure-Python package</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> - a standalone, pure-Python package</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">omni.asset_validator.core</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">usd_validation_nvidia</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">usd_validate</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">omni.asset_validator.core</span> <span class="pre">import</span> <span class="pre">ValidationEngine,</span> <span class="pre">IssueFixer</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">usd_validation_nvidia</span> <span class="pre">import</span> <span class="pre">ValidationEngine,</span> <span class="pre">IssueFixer</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">usd_validate</span> <span class="pre">import</span> <span class="pre">ValidationEngine,</span> <span class="pre">IssueFixer</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>run inside Kit / <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">omni.asset_validator</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> CLI (<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">omni.asset_validator</span></code> still works)</p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> CLI</p></td>
 </tr>
 </tbody>
 </table>
@@ -630,28 +631,28 @@ plugins. See <a class="reference internal" href="authoring.html"><span class="do
 </section>
 <section id="compatibility-shims">
 <h2>Compatibility shims<a class="headerlink" href="#compatibility-shims" title="Link to this heading">#</a></h2>
-<p>The package ships an <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> namespace that re-exports everything from
-<code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code>, so existing imports keep resolving:</p>
+<p>The legacy <code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> distribution installs <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> and provides
+the <code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code> and <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> compatibility namespaces:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> and <code class="docutils literal notranslate"><span class="pre">omni.asset_validator.core</span></code> re-export the public API.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code> and <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> re-export the <code class="docutils literal notranslate"><span class="pre">usd_validate</span></code> public API.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">omni.asset_validator.tests</span></code> re-exports the test helpers.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">omni.asset_validator</span></code> runs the new CLI.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">omni.asset_validator</span></code> and <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> run the validator.</p></li>
 </ul>
-<p>These shims ease the transition. New code should import <code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code> directly;
-the <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> aliases are kept for backward compatibility and may be
-deprecated in a future release.</p>
+<p>These shims ease the transition. New code should install <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> and import
+<code class="docutils literal notranslate"><span class="pre">usd_validate</span></code> directly. Install <code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> only when legacy imports or
+the <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code> command are needed.</p>
 </section>
 <section id="updating-your-project">
 <h2>Updating your project<a class="headerlink" href="#updating-your-project" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
-<li><p>Replace <code class="docutils literal notranslate"><span class="pre">omniverse-asset-validator</span></code> with <code class="docutils literal notranslate"><span class="pre">usd-validation-nvidia</span></code> in your
+<li><p>Replace <code class="docutils literal notranslate"><span class="pre">omniverse-asset-validator</span></code> with <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code> in your
 dependencies. Add the <code class="docutils literal notranslate"><span class="pre">[usdex]</span></code> extra for the USD Exchange stack, or
 <code class="docutils literal notranslate"><span class="pre">[usd]</span></code> for the PyPI <code class="docutils literal notranslate"><span class="pre">usd-core</span></code> stack, if your environment does not already
 provide USD (see <a class="reference internal" href="installation.html"><span class="doc">Installation</span></a>). USD Exchange supports Python 3.10 - 3.13;
 use the <code class="docutils literal notranslate"><span class="pre">[usd]</span></code> extra for Python 3.14 environments.</p></li>
 <li><p>Update imports from <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> / <code class="docutils literal notranslate"><span class="pre">omni.asset_validator.core</span></code> to
-<code class="docutils literal notranslate"><span class="pre">usd_validation_nvidia</span></code>.</p></li>
-<li><p>Replace any <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> command-line invocation with <code class="docutils literal notranslate"><span class="pre">nvidia_usd_validate</span></code>
+<code class="docutils literal notranslate"><span class="pre">usd_validate</span></code>.</p></li>
+<li><p>Replace any <code class="docutils literal notranslate"><span class="pre">omni.asset_validator</span></code> command-line invocation with <code class="docutils literal notranslate"><span class="pre">usd-validate</span></code>
 (see <a class="reference internal" href="cli.html"><span class="doc">Command Line Interface</span></a>).</p></li>
 <li><p>Custom rules carry over unchanged because <code class="docutils literal notranslate"><span class="pre">BaseRuleChecker</span></code> remains an alias. Prefer
 <code class="docutils literal notranslate"><span class="pre">BaseRule</span></code> in new code, keep the existing <code class="docutils literal notranslate"><span class="pre">register_rule</span></code> decorators, and confirm the
@@ -759,7 +760,7 @@ rules appear in a default <code class="docutils literal notranslate"><span class
 </div>
       
         <div class="footer-item"><p class="last-updated">
-  Last updated on Oct 27, 2026.
+  Last updated on Dec 02, 2026.
   <br/>
 </p></div>
       

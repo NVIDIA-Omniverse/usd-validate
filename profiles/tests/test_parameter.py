@@ -4,11 +4,17 @@
 
 import unittest
 
-from usd_profiles_nvidia.api import Parameter, ParameterProtocol, ParameterType
-from usd_profiles_nvidia.markdown import ParameterParser
+from usd_profiles.api import Parameter, ParameterProtocol, ParameterType
+from usd_profiles.markdown import ParameterParser
 
 
 class TestParameter(unittest.TestCase):
+    def test_float_tuple_type_alias(self):
+        self.assertIs(ParameterType("tuple[float, float, float]"), ParameterType.FLOAT_TUPLE)
+
+    def test_float_tuple_type_rejects_mixed_elements(self):
+        with self.assertRaises(ValueError):
+            ParameterType("tuple[float, int]")
 
     def test_parameter_conforms_to_protocol(self):
         parameter = Parameter(display_name="COUNT", type=ParameterType.INT)
@@ -51,6 +57,11 @@ class TestParameter(unittest.TestCase):
 
         self.assertEqual(param.assigned_value, "10")
 
+    def test_api_parameter_preserves_tuple_assigned_value(self):
+        value = (0.0, 0.0, -1.0)
+        parameter = Parameter("DIRECTION", ParameterType.FLOAT_TUPLE, value)
+        self.assertIs(parameter.assigned_value, value)
+
     def test_parameter_int_no_default(self):
         param = Parameter(display_name="OPTIONAL_INT", type=ParameterType.INT)
         self.assertEqual(param.display_name, "OPTIONAL_INT")
@@ -85,7 +96,7 @@ class TestParameter(unittest.TestCase):
 
 
 class TestParameterParser(unittest.TestCase):
-    """Test the ParameterParser's enum validation logic."""
+    """Test parameter type parsing."""
 
     def test_parse_enum_with_empty_string_raises_error(self):
         """Test that enum with empty string raises error."""
@@ -167,3 +178,13 @@ class TestParameterParser(unittest.TestCase):
             param_type, enum_values = ParameterParser._parse_parameter_type(s)
             self.assertEqual(param_type, ParameterType.FLOAT)
             self.assertIsNone(enum_values)
+
+    def test_parse_float_tuple_type(self):
+        param_type, enum_values = ParameterParser._parse_parameter_type("tuple[float, float, float]")
+        self.assertEqual(param_type, ParameterType.FLOAT_TUPLE)
+        self.assertIsNone(enum_values)
+
+    def test_parse_float_tuple_type_uppercase(self):
+        param_type, enum_values = ParameterParser._parse_parameter_type(" TUPLE[ FLOAT , ... ] ")
+        self.assertEqual(param_type, ParameterType.FLOAT_TUPLE)
+        self.assertIsNone(enum_values)

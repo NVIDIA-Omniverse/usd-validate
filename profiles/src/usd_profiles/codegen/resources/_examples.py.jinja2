@@ -1,0 +1,27 @@
+{#
+SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-#}
+{{ header }}
+from enum import Enum
+
+{% if examples -%}
+from ._api import Example, ExampleResult, ExampleSnippet, ExampleSnippetLanguage
+{% else -%}
+from ._api import Example
+{% endif %}
+
+class Examples(Example, Enum):
+    """
+    An enumeration of all examples.
+    """
+{% for partition, example in examples.partition() %}
+    {{ example.enum_name }} = (
+        ExampleSnippet(
+            language={{ example.snippet.language }},
+            path="resources/examples/{{ partition }}/{{ example.filename }}",
+        ),
+        {{ example.display_name | tojson }},
+        {{ example.result }},
+    )
+{% endfor %}

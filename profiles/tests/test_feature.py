@@ -4,7 +4,7 @@
 
 import unittest
 
-from usd_profiles_nvidia.api import Feature
+from usd_profiles.api import Feature, Requirement, RequirementRef
 
 
 class TestFeature(unittest.TestCase):
@@ -23,3 +23,18 @@ class TestFeature(unittest.TestCase):
         self.assertEqual(feature.requirements, [])
         self.assertEqual(feature.dependencies, [])
         self.assertEqual(feature.custom_data, {})
+        self.assertEqual(feature.fail_on_warning, [])
+
+    def test_fail_on_warning_preserves_definitions_and_references(self):
+        definition = Requirement(code="GEOMETRY.001", version="1.0.0")
+        reference = RequirementRef("GEOMETRY.001", "2.0.0")
+        value = Feature(
+            id="geometry",
+            version="1.0.0",
+            path="",
+            requirements=[definition, reference],
+            fail_on_warning=[definition, reference],
+        )
+
+        self.assertIs(value.fail_on_warning[0], definition)
+        self.assertIs(value.fail_on_warning[1], reference)

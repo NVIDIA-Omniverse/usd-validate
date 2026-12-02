@@ -9,7 +9,7 @@ from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import AsyncMock, Mock
 
 from pxr import Sdf, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     ComplianceCheckerEvent,
     ComplianceCheckerEventRule,
@@ -19,7 +19,7 @@ from usd_validation_nvidia import (
     ValidationStats,
     multiprocess_safe,
 )
-from usd_validation_nvidia._compliance_runners import (
+from usd_validate._compliance_runners import (
     AsyncComplianceCheckerRunner,
     AsyncCoroutineRunner,
     AsyncCoroutineTaskRunner,

@@ -15,11 +15,3 @@ This capability provides requirements for the rendering of 3D surfaces in visual
 
 ```{requirements-table}
 ```
-
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-requirements/usdgeom-mesh-count
-```

@@ -7,10 +7,3 @@ This capability provides requirements for the scene graph organization (prim hie
 ## Requirements
 ```{requirements-table}
 ```
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-requirements/hierarchy-has-root
-```

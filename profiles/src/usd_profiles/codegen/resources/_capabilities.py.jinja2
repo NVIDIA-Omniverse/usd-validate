@@ -1,0 +1,100 @@
+{#
+SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-#}
+{{ header }}
+from enum import Enum
+
+from ._api import Capability
+{% if capabilities -%}
+{% if capabilities.has_parameters -%}
+from ._parameters import Parameters
+{% endif -%}
+{% if capabilities.has_requirements -%}
+from ._requirements import Requirement, Requirements
+{% else -%}
+from ._requirements import Requirement
+{% endif -%}
+{% endif %}
+{% for capability in capabilities %}
+class {{ capability.requirements_class_name }}(Requirement, Enum):
+    """
+    An enumeration of all requirements for the {{ capability.class_name }} capability.
+
+    .. deprecated:: 0.2.0
+        Use :class:`Requirements` instead.
+    """
+
+    # Validators are Sphinx-only metadata today; generated enums intentionally keep validator as None.
+    {%- for requirement in capability.requirements %}
+    {{ requirement.enum_id }} = (
+        {{ requirement.namespaced_id | tojson }},
+        {{ (requirement.version or '0.1.0') | string | tojson }},
+        {{ requirement.display_name | tojson }},
+        {{ requirement.message | python_string }},
+        {{ requirement.html_path | tojson if requirement.html_path else 'None' }},
+        {%- if requirement.compatibility is string %}
+        {{ requirement.compatibility | tojson }},
+        {%- elif requirement.compatibility is not none %}
+        (
+            {%- for name in requirement.compatibility %}
+            {{ name | tojson }},
+            {%- endfor %}
+        ),
+        {%- else %}
+        None,
+        {%- endif %}
+        None,
+        {%- if requirement.tags|length == 1 %}
+        ({{ requirement.tags[0] | tojson }},),
+        {%- elif requirement.tags %}
+        (
+            {%- for tag in requirement.tags %}
+            {{ tag | tojson }},
+            {%- endfor %}
+        ),
+        {%- else %}
+        (),
+        {%- endif %}
+        {%- if requirement.parameters|length == 1 %}
+        (Parameters.{{ requirement.parameters[0].enum_name }},),
+        {%- elif requirement.parameters %}
+        (
+            {%- for param in requirement.parameters %}
+            Parameters.{{ param.enum_name }},
+            {%- endfor %}
+        ),
+        {%- else %}
+        (),
+        {%- endif %}
+    )
+{% endfor %}
+{% endfor %}
+class Capabilities(Capability, Enum):
+    """
+    An enumeration of all capabilities.
+    """
+{% for capability in capabilities %}
+    {{ capability.enum_id_version }} = (
+        {{ capability.namespaced_id | tojson }},
+        {{ capability.version | tojson if capability.version else 'None' }},
+        {{ capability.html_path | tojson if capability.html_path else 'None' }},
+        [
+            {%- for requirement in capability.requirements %}
+            Requirements.{{ requirement.enum_id_version }},
+            {%- endfor %}
+        ],
+        {},
+        {%- if capability.fail_on_warning %}
+        [
+            {%- for requirement in capability.fail_on_warning %}
+            Requirements.{{ requirement.enum_id_version }},
+            {%- endfor %}
+        ],
+        {%- endif %}
+    )
+    {%- endfor %}
+    # Aliases for latest values
+    {%- for capability in capabilities.latest_values() if capability.enum_id != capability.enum_id_version %}
+    {{ capability.enum_id }} = {{ capability.enum_id_version }}
+    {%- endfor %}

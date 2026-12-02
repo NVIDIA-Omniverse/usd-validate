@@ -36,6 +36,50 @@ Normals can be represented by the "normals" or the "primvars:normals" attributes
 
 ## Examples
 
+### Valid: Only non-primvar normals exist
+
+```usd
+#usda 1.0
+
+def Mesh "Polygon"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+    normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+        interpolation = "faceVarying"
+    )
+    uniform token subdivisionScheme = "none"
+}
+```
+
+### Valid: Explicit subdivision without normals
+
+```usd
+#usda 1.0
+
+def Mesh "Subdivided"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+    uniform token subdivisionScheme = "catmullClark"
+}
+```
+
+### Valid: Default subdivision without normals
+
+```usd
+#usda 1.0
+
+def Mesh "DefaultSubdivision"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+}
+```
+
 ### Valid: Soft edge between two faces
 
 ```usd
@@ -105,7 +149,6 @@ def Mesh "both"
     normal3f[] normals = [(-0.447, 0, 0.894), (-0.447, 0, 0.894), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0.447, 0, 0.894), (0.447, 0, 0.894)] (
         interpolation = "faceVarying"
     )
-    point3f[] points = [(-0.05, 0.05, -0.025), (0, 0.05, 0), (0.05, 0.05, -0.025), (-0.05, -0.05, -0.025), (0, -0.05, 0), (0.05, -0.05, -0.025)]
     normal3f[] primvars:normals = [(-0.447, 0, 0.894), (0, 0, 1), (0.447, 0, 0.894)] (
         interpolation = "faceVarying"
     )
@@ -130,6 +173,39 @@ def Mesh "only"
     )
     int[] primvars:normals:indices = [0, 0, 1, 1, 1, 1, 2, 2]
     uniform token subdivisionScheme = "none"
+}
+```
+
+### Invalid: Normals with explicit subdivision
+
+```usd
+#usda 1.0
+
+def Mesh "SubdividedWithNormals"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+    normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+        interpolation = "faceVarying"
+    )
+    uniform token subdivisionScheme = "catmullClark"
+}
+```
+
+### Invalid: Normals with default subdivision
+
+```usd
+#usda 1.0
+
+def Mesh "DefaultSubdivisionWithNormals"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+    normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)] (
+        interpolation = "faceVarying"
+    )
 }
 ```
 

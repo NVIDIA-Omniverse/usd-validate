@@ -3,7 +3,7 @@
 #
 from unittest import TestCase
 
-from usd_validation_nvidia import is_multiprocess_safe, multiprocess_safe
+from usd_validate import is_multiprocess_safe, multiprocess_safe
 
 
 class MultiprocessSafeTest(TestCase):

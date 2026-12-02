@@ -1,7 +1,7 @@
 Rules
 #####
 
-.. automodule:: usd_validation_nvidia
+.. automodule:: usd_validate
     :noindex:
     :platform: Windows-x86_64, Linux-x86_64
 
@@ -26,6 +26,9 @@ Rules
        * - Requirements
        * - :doc:`VG.002 </specs/capabilities/geometry/requirements/usdgeom-extent>`
 .. autoclass:: TypeChecker()
+.. autoclass:: UsdValidationAttributeHardLimitsChecker()
+.. autoclass:: UsdValidationAttributeAllowedTokensChecker()
+.. autoclass:: UsdValidationAPISchemaApplicabilityChecker()
 .. autoclass:: IndexedPrimvarChecker()
 
    .. list-table::
@@ -120,6 +123,13 @@ Rules
 
        * - Requirements
        * - :doc:`VM.MDL.001 </specs/capabilities/materials/requirements/material-mdl-source-asset>`
+.. autoclass:: MaterialNestingChecker()
+
+   .. list-table::
+       :width: 100%
+
+       * - Requirements
+       * - :doc:`VM.NEST.001 </specs/capabilities/materials/requirements/material-nesting>`
 .. autoclass:: MaterialOutOfScopeChecker()
 
    .. list-table::

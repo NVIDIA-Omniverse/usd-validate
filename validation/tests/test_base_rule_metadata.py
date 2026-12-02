@@ -3,7 +3,7 @@
 #
 from unittest import TestCase
 
-from usd_validation_nvidia import BaseRuleChecker, BaseRuleCheckerMetadata
+from usd_validate import BaseRuleChecker, BaseRuleCheckerMetadata
 
 
 class BaseRuleCheckerMetadataTest(TestCase):

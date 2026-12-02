@@ -1,10 +1,10 @@
 Python API
 ##########
 
-`usd_profiles_nvidia` API
-=========================
+`usd_profiles` API
+==================
 
-.. automodule:: usd_profiles_nvidia
+.. automodule:: usd_profiles
     :platform: Windows-x86_64, Linux-x86_64
     :members: CapabilityGraph,
               get_version,

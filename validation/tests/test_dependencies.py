@@ -5,7 +5,7 @@ import importlib.metadata
 import unittest
 from unittest import mock
 
-from usd_validation_nvidia._dependencies import (
+from usd_validate._dependencies import (
     is_package_installed,
     is_usd_distribution_conflict,
 )

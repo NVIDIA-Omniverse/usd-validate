@@ -8,7 +8,7 @@ Tests for the plugin management system.
 import unittest
 from unittest.mock import Mock, patch
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     CategoryRuleRegistry,
     DefaultPlugin,
@@ -17,7 +17,7 @@ from usd_validation_nvidia import (
     register_rule,
 )
 
-DEFAULT_PLUGIN_ENTRYPOINT = "usd_validation_nvidia:DefaultPlugin"
+DEFAULT_PLUGIN_ENTRYPOINT = "usd_validate:DefaultPlugin"
 
 
 def _make_ep(name, value, dist_name, plugin_instance):
@@ -144,6 +144,23 @@ class TestPluginManager(unittest.TestCase):
             self.assertEqual(loaded.distribution_name, "my-package")
             plugin.on_startup.assert_called_once()
 
+    def test_initialize_and_then_loads_plugin(self):
+        """All entrypoints are imported before plugins start."""
+        plugin = Mock(spec=PluginProtocol)
+        other_plugin = Mock(spec=PluginProtocol)
+        ep = _make_ep("my_plugin", "my_pkg:plugin", "my-package", plugin)
+        other_ep = _make_ep("other_plugin", "other_pkg:plugin", "other-package", other_plugin)
+        plugin.on_startup.side_effect = other_ep.load.assert_called_once_with
+
+        with _mock_entry_points([ep, other_ep]), _mock_no_deps():
+            manager = PluginManager()
+            manager.initialize()
+
+            self.assertTrue(manager.is_plugin_loaded("my_pkg:plugin"))
+            self.assertTrue(manager.is_plugin_loaded("other_pkg:plugin"))
+            plugin.on_startup.assert_called_once()
+            other_plugin.on_startup.assert_called_once()
+
     def test_initialize_loads_plugin_class(self):
         """initialize() instantiates and starts a plugin class."""
         started = Mock()
@@ -247,16 +264,16 @@ class TestPluginManager(unittest.TestCase):
 
     # -- module accessible before on_startup --
 
-    def test_usd_validation_nvidia_accessible_before_on_startup(self):
-        """usd_validation_nvidia is accessible before on_startup() runs."""
-        import usd_validation_nvidia
+    def test_usd_validate_accessible_before_on_startup(self):
+        """usd_validate is accessible before on_startup() runs."""
+        import usd_validate
 
         observed = []
 
         class NvidiaAccessPlugin:
             def on_startup(self) -> None:
                 try:
-                    _ = usd_validation_nvidia
+                    _ = usd_validate
                     observed.append(True)
                 except AttributeError:
                     observed.append(False)
@@ -478,7 +495,7 @@ class TestDefaultPlugin(unittest.TestCase):
 
     def test_default_plugin_entrypoint_value(self):
         """DEFAULT_PLUGIN_ENTRYPOINT matches the expected format."""
-        self.assertEqual(DEFAULT_PLUGIN_ENTRYPOINT, "usd_validation_nvidia:DefaultPlugin")
+        self.assertEqual(DEFAULT_PLUGIN_ENTRYPOINT, "usd_validate:DefaultPlugin")
 
     def test_default_plugin_shutdown_unregisters_rules(self):
         """on_shutdown() removes all rules registered by on_startup()."""

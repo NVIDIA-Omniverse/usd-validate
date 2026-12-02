@@ -6,7 +6,7 @@ from __future__ import annotations
 import pathlib
 from unittest import IsolatedAsyncioTestCase, TestCase
 
-from usd_validation_nvidia.tests import (
+from usd_validate.tests import (
     AsyncioValidationTestCaseMixin,
     ValidationTestCaseMixin,
 )

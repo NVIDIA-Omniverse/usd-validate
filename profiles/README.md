@@ -1,4 +1,4 @@
-# USD Profiles NVIDIA
+# USD Profiles
 
 A framework for defining and managing [OpenUSD](https://openusd.org) asset profiles, capabilities, and requirements.
 This library provides tools for parsing profile specifications from Markdown, generating Python code,
@@ -24,7 +24,7 @@ The runnable minimal code generation example is in [examples/python/minimal/](ex
 Install from PyPI:
 
 ```bash
-pip install usd-profiles-nvidia
+pip install usd-profiles
 ```
 
 ## Basic Usage
@@ -36,7 +36,7 @@ Load a complete documentation tree into public API DTOs without resolving refere
 ```python
 from pathlib import Path
 
-from usd_profiles_nvidia import SpecificationsLoader
+from usd_profiles import SpecificationsLoader
 
 specifications = SpecificationsLoader(
     root_dir=Path("specs"),
@@ -45,6 +45,8 @@ specifications = SpecificationsLoader(
 ```
 
 The facade loads the configured `capabilities`, `features`, and `profiles` roots recursively and deterministically.
+Document paths use the documentation root as their base for inputs inside that tree. External input roots
+use their own directory as the base instead.
 Use `capabilities_root`, `features_root`, or `profiles_root` to override a docs-tree directory, and
 `features_roots` or `profiles_roots` for additional descriptor sources. Feature dependencies remain `FeatureRef`
 objects, and additional JSON/TOML feature fields are available through `Feature.custom_data`. Profile entries retain
@@ -54,8 +56,8 @@ resolution skips unavailable optional features and reports an error for unavaila
 Markdown profiles contain resolved `Feature` objects in `Profile.features` and matching
 `ProfileFeature(Feature(...))` entries in `Profile.profile_features`. JSON and TOML descriptor profiles expose
 unresolved `FeatureRef` objects through both `Profile.features` and `Profile.profile_features` until runtime
-resolution. When `reverse_domain` is configured, the loader qualifies local requirement codes, profile IDs,
-and profile feature references as a separate enrichment step; parsing alone preserves identifiers as authored.
+resolution. When `reverse_domain` is configured, the loader qualifies local requirement codes, capability IDs,
+profile IDs, and profile feature references as a separate enrichment step; parsing alone preserves identifiers as authored.
 
 The resulting `LoadedSpecifications` contains public `Capability`, `Feature`, and `Profile` DTOs. Profile features,
 feature dependencies, and externally referenced requirements stay as `FeatureRef` and `RequirementRef` values; the
@@ -76,7 +78,7 @@ Register the loaded requirement definitions as metadata without binding them to 
 same definitions by code and version when their content lifecycle ends:
 
 ```python
-from usd_validation_nvidia import register_requirements, unregister_requirements
+from usd_validate import register_requirements, unregister_requirements
 
 register_requirements(*specifications.requirements)(None)
 try:
@@ -180,15 +182,33 @@ Minimal profile with one feature.
 Then run:
 
 ```bash
-python -m usd_profiles_nvidia.codegen --docs-root specs --destination-dir output --namespace mypackage.profiles
+python -m usd_profiles.codegen --docs-root specs --destination-dir output --namespace mypackage.profiles
 ```
 
 Generated code will be under `output/mypackage/profiles/`.
 
-### USD Validation NVIDIA integration
+If no capabilities, features, or profiles are loaded, `PythonGenerator.generate()` raises `ValueError`.
+The CLI logs an error and exits with status 1. Check the configured input roots when this error appears.
+
+### Other code generation parameters
+
+`python -m usd_profiles.codegen` also supports:
+
+- `--capabilities-root`: Capability directory; overrides the `capabilities/` subdirectory of `--docs-root`.
+- `--features-root`: Feature directory; overrides the `features/` subdirectory of `--docs-root`.
+- `--profiles-root`: Profile directory; overrides the `profiles/` subdirectory of `--docs-root`.
+- `--package-name`: Python import path for generated modules; replaces the deprecated `--namespace` option.
+- `--reverse-domain`: Prefix for specification identifiers, such as `com.example.factory`.
+- `--header-from`: Existing UTF-8 Python source supplying an SPDX header for rendered modules only; copied API code
+  keeps its original attribution. Omit this option to keep the default headers.
+
+Supply at least one input root; `--docs-root` can be omitted when individual roots are provided.
+See the [Quick Start](docs/quick-start.md#generate-python) for more.
+
+### USD Validate integration
 
 Use the generated requirements and features with
-[USD Validation NVIDIA](https://pypi.org/project/usd-validation-nvidia/).
+[USD Validate](https://pypi.org/project/usd-validate/).
 Implement rule checkers and run validation as needed.
 
 **Implement a rule** -- Register requirements and implement checks. For example, for the minimal example's single-root
@@ -196,7 +216,7 @@ requirement:
 
 ```python
 import mypackage.profiles as cap
-from usd_validation_nvidia import BaseRule, register_requirements
+from usd_validate import BaseRule, register_requirements
 
 @register_requirements(cap.Requirements.REQ_001_V1_0_0)
 class SingleRootChecker(BaseRule):
@@ -215,9 +235,9 @@ class SingleRootChecker(BaseRule):
 
 ```python
 import mypackage.profiles
-import usd_validation_nvidia
+import usd_validate
 
-engine = usd_validation_nvidia.ValidationEngine(init_rules=False)
+engine = usd_validate.ValidationEngine(init_rules=False)
 engine.enable_feature(mypackage.profiles.Features.EXAMPLE)
 results = engine.validate("path/to/asset.usd")
 ```
@@ -232,7 +252,7 @@ Add to your Sphinx `conf.py`:
 
 ```python
 extensions = [
-    "usd_profiles_nvidia.sphinx.ext",
+    "usd_profiles.sphinx.ext",
 ]
 ```
 
@@ -256,10 +276,58 @@ Use roles for inline tags and compatibility badges:
 {compatibility}`omniverse` - Display a compatibility badge
 ```
 
+### Hatchling integration
+
+The packaged `usd-profiles` Hatchling hook generates a package from authored specs for wheel,
+source-distribution, and editable builds. For a project with `specs/` and `src/mypackage/`, configure:
+
+```toml
+[build-system]
+requires = ["hatchling", "usd-profiles"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.usd-profiles]
+docs-root = "specs"
+destination-dir = "src"
+package-name = "mypackage.profiles"
+reverse-domain = "com.example"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mypackage"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["specs"]
+```
+
+`package-name` is required. `docs-root` defaults to `specs` when no individual input roots are set,
+`destination-dir` to `src`, and
+`reverse-domain` to an empty string. Paths are relative to the consuming project's root, and the
+generated package must be inside that root. The hook includes generated files as build artifacts;
+include the authored specs in the source distribution so they can be regenerated when building it.
+
+Like the codegen CLI, the hook accepts `capabilities-root`, `features-root`, and `profiles-root`.
+Each overrides the corresponding subdirectory of `docs-root`, and they can be used without a
+common `docs-root`. For example, to generate a package from capabilities only:
+
+```toml
+[tool.hatch.build.hooks.usd-profiles]
+package-name = "mypackage.profiles"
+capabilities-root = "specs/capabilities"
+destination-dir = "src"
+reverse-domain = "com.example"
+```
+
+Use `header-from` to reuse an existing UTF-8 Python file's SPDX header in rendered modules;
+copied API files keep their original headers. Include the header source and all input directories in the sdist.
+
+Paths are relative to the project root and validated before generation. Inputs must exist;
+the destination directory can be created, and the generated package must stay inside the project root.
+Hatchling is needed only in the build environment; it is not a runtime dependency of `usd-profiles`.
+
 ## Documentation
 
-- [Full Documentation](https://nvidia-omniverse.github.io/usd-validation-nvidia/)
-- [Validation Requirements](https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/requirements.html)
+- [Full Documentation](https://nvidia-omniverse.github.io/usd-validate/)
+- [Validation Requirements](https://nvidia-omniverse.github.io/usd-validate/validation/docs/requirements.html)
 
 ## Requirements
 

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import create_autospec
 
 from pxr import Ar, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     FormatDependency,
     UriResolver,
@@ -18,7 +18,7 @@ from usd_validation_nvidia import (
     register_format,
     unregister_format,
 )
-from usd_validation_nvidia.tests import (
+from usd_validate.tests import (
     AsyncioValidationTestCaseMixin,
     IsAFailure,
     ValidationTestCaseMixin,

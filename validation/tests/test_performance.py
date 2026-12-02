@@ -3,14 +3,14 @@
 #
 from common import AsyncioValidationTestCase, get_url
 from pxr import Gf, Sdf, UsdGeom
-from usd_validation_nvidia import (
+from usd_validate import (
     AlmostExtremeExtentChecker,
     BaseBoundsChecker,
     BoundsLimit,
     PointsPrecisionErrorChecker,
     PointsPrecisionWarningChecker,
 )
-from usd_validation_nvidia.tests import IsAnError, IsAWarning
+from usd_validate.tests import IsAnError, IsAWarning
 
 INF = float("inf")
 

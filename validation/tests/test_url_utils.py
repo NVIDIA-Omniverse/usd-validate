@@ -6,7 +6,7 @@ import pickle
 import tempfile
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     LocalUriResolver,
     UriResolver,
     make_absolute_url_if_possible,

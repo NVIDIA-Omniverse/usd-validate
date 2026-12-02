@@ -17,11 +17,3 @@ This capability provides requirements for the rendering of 3D surfaces in visual
 
 usdgeom-mesh-count
 ```
-
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-usdgeom-mesh-count
-```

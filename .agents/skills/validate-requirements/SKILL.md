@@ -19,10 +19,10 @@ compatibility: "Requires Python 3.10-3.14, uv or pip, network access to Python p
 
 ## Purpose
 
-`usd-validation-nvidia` extensions are Python plugin packages discovered through entry points.
+`usd-validate` extensions are Python plugin packages discovered through entry points.
 This skill shows the smallest useful plugin that registers one rule backed by one requirement.
-The requirement is authored as Markdown and generated with `usd-profiles-nvidia`; the rule registration, execution, and
-CLI filtering stay in `usd-validation-nvidia`.
+The requirement is authored as Markdown and generated with `usd-profiles`; the rule registration, execution, and
+CLI filtering stay in `usd-validate`.
 
 ## Inputs
 
@@ -67,20 +67,20 @@ that folder already exists, choose a different folder name or move the existing 
 ```bash
 mkdir -p my-usd-validation-plugin && cd my-usd-validation-plugin
 uv init --no-workspace --python 3.11
-uv add "usd-validation-nvidia[usd]"
+uv add "usd-validate[usd]"
 ```
 
 Declare the plugin entry point in `pyproject.toml`:
 
 ```toml
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 my_plugin = "main:Plugin"
 ```
 
 ## Setup with pip
 
 ```bash
-pip install "usd-validation-nvidia[usd]"
+pip install "usd-validate[usd]"
 pip install -e .
 ```
 
@@ -102,7 +102,7 @@ From the repository root:
 uv run \
   --no-project \
   --with ./profiles \
-  python -m usd_profiles_nvidia.codegen \
+  python -m usd_profiles.codegen \
     --docs-root validation/examples/python/requirement/specs \
     --destination-dir validation/examples/python/requirement \
     --package-name example_requirements \
@@ -115,7 +115,7 @@ On Windows:
 uv run `
   --no-project `
   --with ./profiles `
-  python -m usd_profiles_nvidia.codegen `
+  python -m usd_profiles.codegen `
     --docs-root validation/examples/python/requirement/specs `
     --destination-dir validation/examples/python/requirement `
     --package-name example_requirements `
@@ -143,17 +143,9 @@ From the repository root:
 
 ```bash
 uv run \
-  --no-project \
-  --with ./profiles \
-  python -m usd_profiles_nvidia.codegen \
-    --docs-root specs \
-    --destination-dir validation/src \
-    --package-name usd_validation_nvidia.capabilities \
-    --reverse-domain com.nvidia.usd
-uv run \
   --with ./validation \
   --with validation/examples/python/requirement \
-  nvidia_usd_validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset.usda
+  usd-validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset.usda
 ```
 
 To see the requirement-mapped failure:
@@ -162,24 +154,16 @@ To see the requirement-mapped failure:
 uv run \
   --with ./validation \
   --with validation/examples/python/requirement \
-  nvidia_usd_validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset-missing-default-prim.usda
+  usd-validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset-missing-default-prim.usda
 ```
 
 On Windows:
 
 ```powershell
 uv run `
-  --no-project `
-  --with ./profiles `
-  python -m usd_profiles_nvidia.codegen `
-    --docs-root specs `
-    --destination-dir validation/src `
-    --package-name usd_validation_nvidia.capabilities `
-    --reverse-domain com.nvidia.usd
-uv run `
   --with ./validation `
   --with validation/examples/python/requirement `
-  nvidia_usd_validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset.usda
+  usd-validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset.usda
 ```
 
 To see the requirement-mapped failure on Windows:
@@ -188,10 +172,10 @@ To see the requirement-mapped failure on Windows:
 uv run `
   --with ./validation `
   --with validation/examples/python/requirement `
-  nvidia_usd_validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset-missing-default-prim.usda
+  usd-validate --requirement com.nvidia.usd.EXAMPLE.001 validation/examples/assets/asset-missing-default-prim.usda
 ```
 
-Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use the public build.
+Note: replace `--with ./validation` with `--with usd-validate` to use the public build.
 
 ## Key Types / Functions
 
@@ -208,8 +192,8 @@ Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use t
 
 | Package | Purpose |
 |---------|---------|
-| `usd-validation-nvidia[usd]` | Engine, CLI, plugin discovery, and `usd-core` runtime dependency |
-| `usd-profiles-nvidia` | Codegen package for generated requirements |
+| `usd-validate[usd]` | Engine, CLI, plugin discovery, and `usd-core` runtime dependency |
+| `usd-profiles` | Codegen package for generated requirements |
 
 ## Limitations
 
@@ -218,18 +202,16 @@ Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use t
 
 ## Common Pitfalls
 
-- Install the plugin package into the same environment as `usd-validation-nvidia`.
-- Use the `usd_validation_nvidia` entry-point group for new plugins.
-- In a fresh source checkout, generate `validation/src/usd_validation_nvidia/capabilities` with `uv run --no-project --with
-  ./profiles python -m usd_profiles_nvidia.codegen ...` before commands that install the local repo
-  with `--with ./validation`.
+- Install the plugin package into the same environment as `usd-validate`.
+- Use the `usd_validate` entry-point group for new plugins.
+- Builds of the local repo with `--with ./validation` generate capabilities automatically through its Hatchling hook.
 - Generate `example_requirements` before installing or running the example plugin.
 - Requirements must live under a capability; an otherwise minimal capability Markdown file is enough for this example.
 - Register requirements and rules in `on_startup()`, and unregister them in `on_shutdown()`.
 - Balance every metadata-only `register_requirements(*requirements)(None)` call with one
   `unregister_requirements(*requirements)` call.
 - Pass the same requirement object to `register_requirements(...)` and `_AddFailedCheck(requirement=...)`.
-- Confirm the requirement appears in `nvidia_usd_validate --help` before debugging rule behavior.
+- Confirm the requirement appears in `usd-validate --help` before debugging rule behavior.
 
 ## Troubleshooting
 

@@ -3,14 +3,14 @@
 #
 import unittest
 
-from usd_profiles_nvidia import (
+from usd_profiles import (
     LoadedSpecifications,
     LoadedSpecificationsProtocol,
     SpecificationKind,
     SpecificationProblemKind,
     SpecificationProblemSeverity,
 )
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Capability,
     Feature,
     FeatureRef,

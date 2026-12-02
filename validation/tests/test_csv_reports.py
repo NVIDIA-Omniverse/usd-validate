@@ -7,7 +7,7 @@ import unittest
 from tempfile import TemporaryDirectory
 
 from common import get_url
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     ColumnCSVTable,
     Issue,

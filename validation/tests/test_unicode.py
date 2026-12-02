@@ -5,8 +5,8 @@ import unittest
 
 from common import AsyncioValidationTestCase, get_url
 from pxr import Sdf, Usd
-from usd_validation_nvidia import LayerId, UnicodeNameChecker
-from usd_validation_nvidia.tests import IsAWarning
+from usd_validate import LayerId, UnicodeNameChecker
+from usd_validate.tests import IsAWarning
 
 
 @unittest.skipIf(Usd.GetVersion() < (0, 24, 3), "Skipping test because USD version is less than 24.3")

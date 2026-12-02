@@ -5,7 +5,7 @@ import enum
 import time
 import unittest
 
-from usd_validation_nvidia import ValidationStats
+from usd_validate import ValidationStats
 
 
 class Rule:

@@ -3,8 +3,8 @@
 #
 import unittest
 
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
-from usd_validation_nvidia.tests import (
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.tests import (
     AsyncioValidationTestCaseMixin,
     ValidationTestCaseMixin,
 )

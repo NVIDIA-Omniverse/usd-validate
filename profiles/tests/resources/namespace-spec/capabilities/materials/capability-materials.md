@@ -8,11 +8,3 @@ Materials capability for SimReady assets.
 
 ```{requirements-table}
 ```
-
-
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-requirements/mat-001
-```

@@ -6,7 +6,7 @@ import unittest
 from itertools import permutations
 from re import Pattern
 
-from usd_validation_nvidia import _common_pattern, _PatternTree
+from usd_validate import _common_pattern, _PatternTree
 
 
 class ExpressionTests(unittest.TestCase):

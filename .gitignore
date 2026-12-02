@@ -2,8 +2,8 @@
 .venv
 **/__pycache__/
 _*/
-!profiles/src/usd_profiles_nvidia/sphinx/static/_static/
+!profiles/src/usd_profiles/sphinx/static/_static/
 dist
-validation/src/usd_validation_nvidia/capabilities/
+validation/src/usd_validate/capabilities/
 validation/examples/python/requirement/example_requirements/
 validation/examples/python/validate-references/example_validate_references/

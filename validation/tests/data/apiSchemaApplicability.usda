@@ -1,0 +1,25 @@
+#usda 1.0
+
+def Xform "Imageable" (
+    prepend apiSchemas = ["VisibilityAPI", "CollectionAPI:things"]
+)
+{
+}
+
+def "Typeless" (
+    prepend apiSchemas = ["VisibilityAPI"]
+)
+{
+}
+
+def Material "Material" (
+    prepend apiSchemas = ["VisibilityAPI"]
+)
+{
+}
+
+def Xform "Unvalidated" (
+    prepend apiSchemas = ["UnregisteredAPI", "ModelAPI", "VisibilityAPI:instance"]
+)
+{
+}

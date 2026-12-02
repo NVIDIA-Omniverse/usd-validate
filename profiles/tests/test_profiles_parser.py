@@ -5,8 +5,8 @@
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia.api import Feature, Profile, ProfileFeature
-from usd_profiles_nvidia.markdown import ProfilesParser
+from usd_profiles.api import Feature, Profile, ProfileFeature
+from usd_profiles.markdown import ProfilesParser
 
 
 class TestProfilesParser(unittest.TestCase):

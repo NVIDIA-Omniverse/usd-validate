@@ -3,7 +3,7 @@
 #
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     FeatureRegistry,
     RequirementsRegistry,
@@ -15,9 +15,9 @@ from usd_validation_nvidia import (
     unregister_features,
     unregister_requirements,
 )
-from usd_validation_nvidia.capabilities import Feature as FeatureDTO
-from usd_validation_nvidia.capabilities import FeatureRef as FeatureRefDTO
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import Feature as FeatureDTO
+from usd_validate.capabilities import FeatureRef as FeatureRefDTO
+from usd_validate.capabilities import Requirement as RequirementDTO
 
 
 class FeaturesRegistryTest(unittest.TestCase):
@@ -122,6 +122,41 @@ class FeaturesRegistryTest(unittest.TestCase):
 
         self.assertEqual(self.registry.get_requirements(feature), [feature_requirement, dependency_requirement])
         self.assertEqual(self.registry.get_requirements(feature, recursive=False), [feature_requirement])
+
+    def test_get_fail_on_warning_includes_dependencies(self):
+        requirement = RequirementDTO(code="FEATURE.REQ", version="1.0.0")
+        dependency_requirement = RequirementDTO(code="DEPENDENCY.REQ", version="1.0.0")
+        dependency = FeatureDTO(
+            id="dependency",
+            version="1.0.0",
+            path="",
+            requirements=[dependency_requirement],
+            fail_on_warning=[dependency_requirement],
+        )
+        feature = FeatureDTO(
+            id="feature",
+            version="1.0.0",
+            path="",
+            requirements=[requirement],
+            fail_on_warning=[requirement],
+            dependencies=[dependency],
+        )
+
+        self.assertEqual(self.registry.get_fail_on_warning(feature), [requirement, dependency_requirement])
+        self.assertEqual(self.registry.get_fail_on_warning(feature, recursive=False), [requirement])
+
+    def test_walk_includes_nested_dependencies(self):
+        nested_dependency = FeatureDTO(id="nested_dependency", version="1.0.0", path="")
+        dependency = FeatureDTO(
+            id="dependency",
+            version="1.0.0",
+            path="",
+            dependencies=[nested_dependency],
+        )
+        feature = FeatureDTO(id="feature", version="1.0.0", path="", dependencies=[dependency])
+
+        self.assertEqual(list(self.registry.walk(feature)), [feature, dependency, nested_dependency])
+        self.assertEqual(list(self.registry.walk(feature, recursive=False)), [feature])
 
     def test_get_requirements_deduplicates_resolved_feature_refs(self):
         requirement = RequirementDTO(code="FEATURE.REQ", version="1.0.0")

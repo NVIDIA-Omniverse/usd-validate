@@ -303,9 +303,6 @@ class Camera:
 
     Logic is copied from usdview's freeCamera module:
     https://github.com/PixarAnimationStudios/OpenUSD/blob/dev/pxr/usdImaging/usdviewq/freeCamera.py
-
-
-    TODO: Clipping planes
     """
 
     # DEFAULTS

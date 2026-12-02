@@ -3,59 +3,24 @@
 #
 import unittest
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase, get_url
 from pxr import Sdf, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     GaussianSplatSchemaChecker,
     IndexedPrimvarChecker,
     ManifoldChecker,
     NormalsExistChecker,
     NormalsValidChecker,
-    SubdivisionSchemeChecker,
     UnusedMeshTopologyChecker,
     UnusedPrimvarChecker,
-    ZeroAreaFaceChecker,
 )
-from usd_validation_nvidia.tests import IsAFailure, IsAnError, IsAWarning
+from usd_validate.tests import IsAFailure, IsAnError, IsAWarning
 
 
 class SubdivisionSchemeCheckerTest(AsyncioValidationTestCase):
-    async def test_validate(self):
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionNoneHasNormals.usda"),
-            rule=SubdivisionSchemeChecker,
-            asserts=[],
-        )
-
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionNoneNoNormals.usda"),
-            rule=SubdivisionSchemeChecker,
-            asserts=[],
-        )
-
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionUndefinedHasNormals.usda"),
-            rule=SubdivisionSchemeChecker,
-            asserts=[
-                IsAFailure("Subdivision scheme is not set. There are normals on the mesh. "),
-            ],
-        )
-
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionUndefinedNoNormals.usda"),
-            rule=SubdivisionSchemeChecker,
-            asserts=[
-                IsAFailure("Subdivision scheme is not set. There are no normals on the mesh. "),
-            ],
-        )
-
-    async def test_fix(self):
-        await self.assertSuggestionAsync(
-            asset=get_url("subdivisionUndefinedHasNormals.usda"),
-            rule=SubdivisionSchemeChecker,
-            predicate=None,
-        )
+    async def test_examples(self):
+        await self.assertExamplesSuggestionsAsync(requirement=cap.Requirements.VG_010)
 
 
 class ManifoldCheckerTest(AsyncioValidationTestCase):
@@ -118,15 +83,8 @@ class UnusedMeshTopologyCheckerTest(AsyncioValidationTestCase):
 
 
 class ZeroAreaFaceCheckerTest(AsyncioValidationTestCase):
-    async def test_validate(self):
-        await self.assertRuleAsync(
-            asset=get_url("Geometry/geometryFail.usda"),
-            rule=ZeroAreaFaceChecker,
-            asserts=[
-                IsAWarning("The mesh contains zero area faces."),
-                IsAWarning("The mesh contains zero area faces."),
-            ],
-        )
+    async def test_examples(self):
+        await self.assertExamplesAsync(requirement=cap.Requirements.VG_019)
 
 
 class WeldCheckerTest(AsyncioValidationTestCase):
@@ -177,64 +135,8 @@ class UnusedPrimvarCheckerTest(AsyncioValidationTestCase):
 
 
 class NormalsExistCheckerTest(AsyncioValidationTestCase):
-    async def test_validate(self):
-        # Both normals and primvars normals are set. Fail since only one should be present
-        await self.assertRuleAsync(
-            asset=get_url("Geometry/planeWithNormalsAndPrimvarNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[
-                IsAFailure("Both normals and primvar:normals exist. Only one set of normals should be present."),
-            ],
-        )
-
-        # Subdivision is None. Has normals. Pass.
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionNoneHasNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[],
-        )
-
-        # Subdivision is None. No normals. Pass since subdiv is valid even though no normals
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionNoneNoNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[
-                IsAFailure("Either normals should be authored or subdivision should be set"),
-            ],
-        )
-
-        # Subdivision is Catmull-Clark. Has normals. Fail - can't have both
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionCatmullHasNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[
-                IsAFailure("Normals are defined but subdivision mesh also has normals"),
-            ],
-        )
-
-        # Subdivision is Catmull-Clark. No normals. Pass
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionCatmullNoNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[],
-        )
-
-        # Subdivision is undefined. Defaults to Catmull Clark. Has
-        # normals. Fail because want explicit subdiv scheme defined
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionUndefinedHasNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[
-                IsAFailure("Normals are defined but subdivision mesh also has normals"),
-            ],
-        )
-
-        # Subdivision is undefined. Defaults to Catmull Clark. No normals. Pass.
-        await self.assertRuleAsync(
-            asset=get_url("subdivisionUndefinedNoNormals.usda"),
-            rule=NormalsExistChecker,
-            asserts=[],
-        )
+    async def test_examples(self):
+        await self.assertExamplesAsync(requirement=cap.Requirements.VG_027)
 
     async def test_fix(self):
         await self.assertSuggestionAsync(

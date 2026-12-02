@@ -1,6 +1,61 @@
 # Changelog
 
-## [1.23.0] - TBD
+## [Unreleased]
+
+## [1.24.0] - 2026-12-02
+### Added
+- Support float tuple parameter overrides in the Python API and CLI, including tuple and array literal CLI values.
+- Add `UsdValidatorAdapter.fixers` declarations with error-name matching, descriptions, and optional checks before applying
+  fixes, plus an overridable `_get_suggestions(error)` hook.
+- Allow `skip_if` and `skip_unless` without a reason to skip silently while keeping rules registered.
+- Export `skip_condition()` to inspect a matching runtime condition and its optional reason.
+- Let `UsdValidatorAdapter` run a Python prim validator task when it is unavailable from the OpenUSD registry.
+- Generate capabilities automatically during wheel, sdist, and editable builds with a Hatchling build hook.
+- Add `IdVersion.parse()` for shared parsing of registered identifiers and `id@version` selections.
+- Accept registered identifiers and `id@version` in the engine's requirement, capability, feature,
+  and profile enable/disable APIs.
+- Add `MaterialNestingChecker` and requirement `com.nvidia.usd.VM.NEST.001` to report Materials containing
+  descendant Materials, including through intermediate prims and instance proxies.
+- Add `UsdValidationAttributeHardLimitsChecker` and `UsdValidationAttributeAllowedTokensChecker` to the `Basic`
+  category to report authored attribute values outside their hard `limits` or not in their `allowedTokens`. They wrap
+  the OpenUSD `usdValidation:AttributeHardLimits` and `usdValidation:AttributeAllowedTokens` validators proposed in
+  [OpenUSD#4317](https://github.com/PixarAnimationStudios/OpenUSD/pull/4317) when available, with Python fallbacks.
+- Add `IssuePredicates.FailsOnWarning(fail_on_warning)` and `get_fail_on_warning()` methods on capability, feature,
+  and profile registries to select warnings covered by a requirement policy. Expose `FeatureRegistry.walk()` and
+  `ProfileRegistry.walk_members()` for dependency traversal.
+- Add `UsdValidationAPISchemaApplicabilityChecker` to the `Basic` category to report API schemas authored on prims they
+  cannot be applied to, as `Usd.Prim.CanApplyAPI` determines. It wraps the OpenUSD
+  `usdValidation:APISchemaApplicability` validator proposed in
+  [OpenUSD#4356](https://github.com/PixarAnimationStudios/OpenUSD/pull/4356) when available, with a Python
+  fallback.
+
+### Changed
+- Accept sequences of objects matching the public `ValidatorFixerProtocol` in `UsdValidatorAdapter.fixers`.
+- Apply enabled `fail_on_warning` policies to validation contexts, JSON profile/feature statuses, and asset stamping,
+  excluding policies from disabled selections while preserving issue severity.
+- Update GitHub repository and documentation URLs to `usd-validate`, including package metadata, GitHub staging,
+  CLI help, and Sphinx validator links.
+- Rename the validation distribution to `usd-validate` and the Python implementation to `usd_validate`, with
+  `usd-validate` as the canonical CLI and `usd_validate` as the plugin entry-point group. Legacy plugin groups remain
+  supported; install the `usd-validation-nvidia` compatibility distribution for `usd_validation_nvidia` and
+  `omni.asset_validator` imports and the `nvidia_usd_validate` CLI alias.
+- Update documentation and examples to use the canonical package names and Python APIs.
+
+### Fixed
+- Skip unavailable built-in native validators without INFO issues and attach the rule to skip notices with a reason.
+- Preserve requirement codes and versions in JSON reports for externally generated requirements and requirement
+  references without raising serialization errors.
+- Preserve native `UsdValidation` fixers as adapter suggestions so `IssueFixer` and `usd-validate --fix` can apply them.
+- Defer native validator discovery until validation so plugins can register their validators first.
+- Attach a rule's sole registered requirement to issues added through its issue helpers when no requirement is given.
+- Include generated validation capabilities in Ruff lint checks.
+- Report unavailable shader source types as incomplete-validation warnings in `UsdShadeShaderSdrCompliance`,
+  while retaining failures for shader-loading errors in registered source types and input-type mismatches.
+- Label capabilities correctly in CLI validation summaries instead of reporting them as features.
+- Refresh shared notices to identify all four distributions and include Docutils attribution.
+- Clarify that the CC-BY-4.0 license covers documentation, skills, and assets, and restore missing SPDX headers.
+
+## [1.23.0] - 2026-10-27
 ### Added
 - Add `IssuePredicates.IsRequirement()` to filter issues by requirement code and version.
 - Add `--exit-zero` / `--no-exit-zero` to control whether validation issues affect the exit status. By default, issues

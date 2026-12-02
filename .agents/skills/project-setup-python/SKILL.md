@@ -1,7 +1,7 @@
 ---
 name: project-setup-python
 license: Apache-2.0 AND CC-BY-4.0
-description: "Set up Python NVIDIA USD Validation plugins: entry points, custom rules, uv/pip install, first CLI run. Do NOT use for requirements."
+description: "Set up Python USD Validate plugins: entry points, custom rules, uv/pip install, first CLI run. Do NOT use for requirements."
 metadata:
   version: "1.19.1"
   author: "NVIDIA <info@nvidia.com>"
@@ -19,7 +19,7 @@ compatibility: "Requires Python 3.10-3.14, uv or pip, network access to Python p
 
 ## Purpose
 
-`usd-validation-nvidia` is distributed as a Python package on PyPI. This skill shows how to scaffold a minimal plugin
+`usd-validate` is distributed as a Python package on PyPI. This skill shows how to scaffold a minimal plugin
 project and run its first validation command.
 
 
@@ -28,7 +28,7 @@ project and run its first validation command.
 - Required: target project directory, supported Python version, and package manager when the user or project context does
   not make those obvious.
 - Optional: plugin/package names, package-index constraints, and whether to use local source (`--with ./validation`) or
-  the public `usd-validation-nvidia` package.
+  the public `usd-validate` package.
 - Precedence: explicit user prompt, existing project files, agent context, then the examples in this skill.
 
 ## Prerequisites
@@ -61,7 +61,7 @@ that folder already exists, choose a different folder name or move the existing 
 ```bash
 mkdir -p my-usd-validation-plugin && cd my-usd-validation-plugin
 uv init --no-workspace --python 3.11
-uv add "usd-validation-nvidia[usd]"
+uv add "usd-validate[usd]"
 ```
 
 This creates a `pyproject.toml` and `uv.lock`. The minimal example uses:
@@ -70,13 +70,13 @@ This creates a `pyproject.toml` and `uv.lock`. The minimal example uses:
 [project]
 name = "usd-validation-minimal-plugin"
 version = "0.1.0"
-description = "Minimal NVIDIA USD Validation plugin example"
+description = "Minimal USD Validate plugin example"
 requires-python = ">=3.10,<3.15"
 dependencies = [
-    "usd-validation-nvidia[usd]",
+    "usd-validate[usd]",
 ]
 
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 minimal_example = "main:Plugin"
 
 [build-system]
@@ -92,19 +92,19 @@ only-include = ["main.py"]
 For NumPy acceleration:
 
 ```bash
-uv add "usd-validation-nvidia[numpy]"
+uv add "usd-validate[numpy]"
 ```
 
 For profile code generation, use the public package:
 
 ```bash
-uv add usd-profiles-nvidia
+uv add usd-profiles
 ```
 
 ## Setup with pip
 
 ```bash
-pip install "usd-validation-nvidia[usd]"
+pip install "usd-validate[usd]"
 pip install -e .
 ```
 
@@ -126,40 +126,21 @@ From the repository root:
 
 ```bash
 uv run \
-  --no-project \
-  --with ./profiles \
-  python -m usd_profiles_nvidia.codegen \
-    --docs-root specs \
-    --destination-dir validation/src \
-    --package-name usd_validation_nvidia.capabilities \
-    --reverse-domain com.nvidia.usd
-```
-
-```bash
-uv run \
   --with ./validation \
   --with validation/examples/python/minimal \
-  nvidia_usd_validate --rule ExampleDefaultPrimChecker validation/examples/assets/asset.usda
+  usd-validate --rule ExampleDefaultPrimChecker validation/examples/assets/asset.usda
 ```
 
 On Windows:
 
 ```powershell
 uv run `
-  --no-project `
-  --with ./profiles `
-  python -m usd_profiles_nvidia.codegen `
-    --docs-root specs `
-    --destination-dir validation/src `
-    --package-name usd_validation_nvidia.capabilities `
-    --reverse-domain com.nvidia.usd
-uv run `
   --with ./validation `
   --with validation/examples/python/minimal `
-  nvidia_usd_validate --rule ExampleDefaultPrimChecker validation/examples/assets/asset.usda
+  usd-validate --rule ExampleDefaultPrimChecker validation/examples/assets/asset.usda
 ```
 
-Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use the public build.
+Note: replace `--with ./validation` with `--with usd-validate` to use the public build.
 
 ## Key Types / Functions
 
@@ -172,9 +153,9 @@ Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use t
 
 | Package | Purpose |
 |---------|---------|
-| `usd-validation-nvidia[usd]` | Engine, CLI, built-in validators, and `usd-core` runtime dependency |
-| `usd-validation-nvidia[numpy]` | Optional NumPy acceleration |
-| `usd-profiles-nvidia` | Profile/capability/feature/requirement modeling and code generation package |
+| `usd-validate[usd]` | Engine, CLI, built-in validators, and `usd-core` runtime dependency |
+| `usd-validate[numpy]` | Optional NumPy acceleration |
+| `usd-profiles` | Profile/capability/feature/requirement modeling and code generation package |
 
 ## Limitations
 
@@ -183,18 +164,16 @@ Note: replace `--with ./validation` with `--with usd-validation-nvidia` to use t
 
 ## Common Pitfalls
 
-- `usd-validation-nvidia` requires Python 3.10-3.14. Python 3.14 requires OpenUSD 26.08 when installing the `[usd]` extra.
-- Install the plugin package into the same environment as `usd-validation-nvidia`.
-- In a fresh source checkout, generate `validation/src/usd_validation_nvidia/capabilities` with `uv run --no-project --with
-  ./profiles python -m usd_profiles_nvidia.codegen ...` before commands that install the local repo
-  with `--with ./validation`.
+- `usd-validate` requires Python 3.10-3.14. Python 3.14 requires OpenUSD 26.08 when installing the `[usd]` extra.
+- Install the plugin package into the same environment as `usd-validate`.
+- Builds of the local repo with `--with ./validation` generate capabilities automatically through its Hatchling hook.
 - Point the entry point at `main:Plugin` when the package exposes a `Plugin` class.
-- Confirm the custom rule appears in `nvidia_usd_validate --help` before debugging validation output.
+- Confirm the custom rule appears in `usd-validate --help` before debugging validation output.
 - Project-specific profiles such as `Prop-Robotics-Neutral` must be installed and registered before use.
 
 ## Troubleshooting
 
-- If `nvidia_usd_validate --help` does not list the custom rule, confirm the plugin is installed in the same
+- If `usd-validate --help` does not list the custom rule, confirm the plugin is installed in the same
   environment and the entry point targets `main:Plugin`.
-- If local source installation fails because `capabilities` is missing, generate
-  `validation/src/usd_validation_nvidia/capabilities` from `specs/` before using `--with ./validation`.
+- If local source installation fails during capability generation, check that the `specs/` and `profiles/`
+  directories are available to the build hook.

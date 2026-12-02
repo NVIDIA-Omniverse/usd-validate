@@ -19,8 +19,50 @@ specs/
         factory-boundable-size.md
 ```
 
-The capability parser discovers requirement files below the `requirements/` directory and the `requirements-table`
-directive renders them in documentation.
+## Requirements
+
+### Markdown links
+
+Use a Markdown list to select specific requirement files and display their links on GitHub or GitLab:
+
+```markdown
+## Requirements
+
+- [Factory boundable size](requirements/factory-boundable-size.md)
+```
+
+### Requirements table
+
+Use `requirements-table` to include the sibling `requirements/` directory and render a table in Sphinx:
+
+~~~markdown
+## Requirements
+
+```{requirements-table}
+```
+~~~
+
+### Default to the requirements directory
+
+Omit the `## Requirements` section. The parser loads every requirement in the sibling `requirements/` directory shown
+above.
+
+When more than one form is present, the Markdown list takes precedence over the directive, which takes precedence
+over the directory fallback.
+
+## Fail on Warning
+
+The `Fail on warning` section selects requirements whose warnings should fail validation while retaining their warning
+severity:
+
+```markdown
+## Fail on warning
+
+- GEOMETRY.001
+```
+
+Each entry names one of the capability's own requirements. A code uses that requirement's version; an explicit
+`code@version` must match it. Omitting the section selects no requirements for this policy.
 
 ## Capability Markdown
 

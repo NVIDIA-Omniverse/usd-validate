@@ -3,16 +3,18 @@
 #
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia.api import FeatureRef, Parameter, ParameterType, RequirementRef
-from usd_profiles_nvidia.descriptors import DescriptorError
-from usd_profiles_nvidia.json import JsonFeaturesParser
-from usd_profiles_nvidia.markdown import FeaturesParser
-from usd_profiles_nvidia.parsers import FeaturesParser as AllFeaturesParser
-from usd_profiles_nvidia.toml import TomlFeaturesParser
+from usd_profiles.api import FeatureRef, Parameter, ParameterType, RequirementRef
+from usd_profiles.descriptors import DescriptorError
+from usd_profiles.descriptors._features import FeatureDescriptorDecoder
+from usd_profiles.json import JsonFeaturesParser
+from usd_profiles.markdown import FeaturesParser
+from usd_profiles.parsers import FeaturesParser as AllFeaturesParser
+from usd_profiles.toml import TomlFeaturesParser
 
 
 class TestFeaturesParser(unittest.TestCase):
@@ -284,14 +286,25 @@ requirements = ["REQ.001"]
             (
                 Parameter("TRANSFORM_TOLERANCE", ParameterType.FLOAT, 0.001),
                 Parameter("MODE", ParameterType.ENUM, "strict", ("strict", "lax")),
+                Parameter("GRAVITY_DIRECTION", ParameterType.FLOAT_TUPLE, (0.0, -1.0, 0.0)),
             ),
         )
 
     def test_parse_with_parameters_json_toml(self):
         parameter = {"display_name": "TRANSFORM_TOLERANCE", "type": "float", "assigned_value": 0.001}
+        direction = {
+            "display_name": "GRAVITY_DIRECTION",
+            "type": "tuple[float, float, float]",
+            "assigned_value": [0, 0, -1],
+        }
         with tempfile.TemporaryDirectory() as tmpdirname:
             root_dir = Path(tmpdirname)
-            descriptor = {"id": "f", "version": "1.0.0", "requirements": ["VG.025"], "parameters": [parameter]}
+            descriptor = {
+                "id": "f",
+                "version": "1.0.0",
+                "requirements": ["VG.025"],
+                "parameters": [parameter, direction],
+            }
             (root_dir / "f.json").write_text(json.dumps(descriptor), encoding="utf-8")
             (root_dir / "g.toml").write_text(
                 """
@@ -303,16 +316,81 @@ requirements = ["VG.025"]
 display_name = "TRANSFORM_TOLERANCE"
 type = "float"
 assigned_value = 0.001
+
+[[parameters]]
+display_name = "GRAVITY_DIRECTION"
+type = "tuple[float, float, float]"
+assigned_value = [0, 0, -1]
 """.strip(),
                 encoding="utf-8",
             )
-            expected = (Parameter("TRANSFORM_TOLERANCE", ParameterType.FLOAT, 0.001),)
+            expected = (
+                Parameter("TRANSFORM_TOLERANCE", ParameterType.FLOAT, 0.001),
+                Parameter("GRAVITY_DIRECTION", ParameterType.FLOAT_TUPLE, (0.0, 0.0, -1.0)),
+            )
             for parser_type in (JsonFeaturesParser, TomlFeaturesParser):
                 with self.subTest(parser=parser_type.__name__):
                     (feature,) = parser_type(root_dir=str(root_dir), path=str(root_dir)).parse()
                     self.assertEqual(feature.parameters, expected)
+                    self.assertTrue(all(isinstance(item, float) for item in feature.parameters[1].assigned_value))
 
             descriptor["parameters"] = [parameter, parameter]
             (root_dir / "f.json").write_text(json.dumps(descriptor), encoding="utf-8")
             with self.assertRaises(DescriptorError):
                 JsonFeaturesParser(root_dir=str(root_dir), path=str(root_dir / "f.json")).parse()
+
+    def test_parse_fail_on_warning(self):
+        root = Path(__file__).parent / "resources" / "fail-on-warning-spec"
+        markdown = FeaturesParser(root_dir=str(root), path=str(root / "features/feature-performance.md")).parse()[0]
+        toml = TomlFeaturesParser(root_dir=str(root), path=str(root / "features/descriptor.toml")).parse()[0]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "feature.json")
+            path.write_text(
+                json.dumps(
+                    {
+                        "id": "feature",
+                        "version": "1.0.0",
+                        "requirements": ["VG.001@1.0.0", "VG.002@1.0.0", "VG.002@2.0.0"],
+                        "fail_on_warning": ["VG.001@1.0.0", {"code": "VG.002"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            feature = JsonFeaturesParser(root_dir=directory, path=str(path)).parse()[0]
+
+        self.assertEqual(markdown.fail_on_warning, [RequirementRef("VG.001", "1.0.0")])
+        self.assertEqual(toml.fail_on_warning, [RequirementRef("VG.002", "1.0.0")])
+        self.assertEqual(
+            feature.fail_on_warning, [RequirementRef("VG.001", "1.0.0"), RequirementRef("VG.002", "1.0.0")]
+        )
+        self.assertNotIn("fail_on_warning", feature.custom_data)
+
+    def test_parse_fail_on_warning_per_version(self):
+        source = Path(__file__).parent / "resources" / "simple-feature-multi-version"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory, "spec")
+            shutil.copytree(source, root)
+            path = root / "example.md"
+            path.write_text(path.read_text(encoding="utf-8") + "\n#### Fail on warning\n\n- NP.001\n", encoding="utf-8")
+            features = FeaturesParser(root_dir=str(root), path=str(path)).parse()
+
+        self.assertEqual(
+            {feature.version: feature.fail_on_warning for feature in features},
+            {
+                "0.1.0": [],
+                "1.0.0": [RequirementRef("NP.001", "0.1.0")],
+            },
+        )
+
+    def test_fail_on_warning_rejects_invalid_entries(self):
+        decoder = FeatureDescriptorDecoder()
+        data = {"id": "feature", "version": "1.0.0", "requirements": ["VG.001@1.0.0", "VG.002@2.0.0", "VG.002@1.0.0"]}
+
+        with self.assertRaisesRegex(TypeError, "must be a list"):
+            decoder.decode({**data, "fail_on_warning": "VG.001"})
+        with self.assertRaisesRegex(ValueError, "does not list"):
+            decoder.decode({**data, "fail_on_warning": ["UNKNOWN"]})
+        with self.assertRaisesRegex(ValueError, "does not select"):
+            decoder.decode({**data, "fail_on_warning": ["VG.001@2.0.0"]})
+        with self.assertRaisesRegex(ValueError, "more than once"):
+            decoder.decode({**data, "fail_on_warning": ["VG.001", "VG.001@1.0.0"]})

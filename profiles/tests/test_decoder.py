@@ -5,7 +5,7 @@
 import json
 import unittest
 
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Capability,
     Example,
     ExampleResult,
@@ -20,13 +20,13 @@ from usd_profiles_nvidia.api import (
     Requirement,
     RequirementRef,
 )
-from usd_profiles_nvidia.json import (
+from usd_profiles.json import (
     JsonDeserialize,
 )
-from usd_profiles_nvidia.model import (
-    Compatibility,
+from usd_profiles.model import (
+    Compatibilities,
     Metadata,
-    Tag,
+    Tags,
 )
 
 
@@ -145,8 +145,8 @@ class TestJsonDeserialization(unittest.TestCase):
         self.assertEqual(result.code, "TEST_REQ_001")
         self.assertEqual(result.version, "1.0.0")
         self.assertEqual(result.display_name, "Test Requirement")
-        self.assertEqual(result.compatibility, Compatibility.OPENUSD.display_name)
-        self.assertEqual(result.tags, (Tag.PERFORMANCE.display_name,))
+        self.assertEqual(result.compatibility, (Compatibilities.OPENUSD.display_name,))
+        self.assertEqual(result.tags, (Tags.PERFORMANCE.display_name,))
         self.assertEqual(result.message, "A test requirement")
         self.assertEqual(result.path, "test/requirement")
 
@@ -158,10 +158,8 @@ class TestJsonDeserialization(unittest.TestCase):
             "tags": ["performance", None],
         }
 
-        result = json.loads(json.dumps(json_data), cls=JsonDeserialize)
-
-        self.assertIsInstance(result, Requirement)
-        self.assertEqual(result.tags, (Tag.PERFORMANCE.display_name,))
+        with self.assertRaises(AttributeError):
+            json.loads(json.dumps(json_data), cls=JsonDeserialize)
 
     def test_deserialize_metadata(self):
         """Test deserialization of Metadata objects."""
@@ -231,3 +229,18 @@ class TestJsonDeserialization(unittest.TestCase):
 
         self.assertIsInstance(result, dict)
         self.assertEqual(result, json_data)
+
+    def test_fail_on_warning_inherits_requirement_version(self):
+        payload = {
+            "feature": {
+                "id": "feature",
+                "version": "1.0.0",
+                "requirements": ["VG.001@1.0.0"],
+                "fail_on_warning": ["VG.001"],
+            }
+        }
+
+        feature = json.loads(json.dumps(payload), cls=JsonDeserialize)
+
+        self.assertEqual(feature.fail_on_warning, [RequirementRef("VG.001", "1.0.0")])
+        self.assertNotIn("fail_on_warning", feature.custom_data)

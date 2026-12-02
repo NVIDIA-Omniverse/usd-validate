@@ -1,9 +1,9 @@
 <!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
 <!-- SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0 -->
 
-# AGENTS.md - AI Agent Guide for usd-profiles-nvidia
+# AGENTS.md - AI Agent Guide for usd-profiles
 
-> **Note:** This package now lives in the `usd-validation-nvidia` repository as the `profiles/`
+> **Note:** This package now lives in the `usd-validate` repository as the `profiles/`
 > workspace member (migrated under OMPE-100593). Paths and commands in this file are relative to
 > the `profiles/` directory; run repo tooling (`./repo.sh format`, `./repo.sh lint ruff`) from the
 > repository root. To run the test suite from the repository root:
@@ -14,13 +14,13 @@ starting map together with the repository root `AGENTS.md`.
 
 ## What This Repo Is
 
-`usd-profiles-nvidia` is a Python package for defining OpenUSD profile specifications and generating Python code
+`usd-profiles` is a Python package for defining OpenUSD profile specifications and generating Python code
 from them. It provides:
 
-  * Markdown parsers for requirements, capabilities, features, and profiles (`src/usd_profiles_nvidia/markdown/`)
-  * TOML profile parsing support (`src/usd_profiles_nvidia/toml/`)
-  * Python enum/dataclass code generation (`src/usd_profiles_nvidia/codegen/`)
-  * Optional Sphinx extensions for rendering profile documentation (`src/usd_profiles_nvidia/sphinx/`)
+  * Markdown parsers for requirements, capabilities, features, and profiles (`src/usd_profiles/markdown/`)
+  * TOML profile parsing support (`src/usd_profiles/toml/`)
+  * Python enum/dataclass code generation (`src/usd_profiles/codegen/`)
+  * Optional Sphinx extensions for rendering profile documentation (`src/usd_profiles/sphinx/`)
 
 Primary use case: author structured profile specs, then generate importable Python enums for downstream tools.
 
@@ -33,8 +33,8 @@ Primary use case: author structured profile specs, then generate importable Pyth
 
 ## Repo Layout (High-Level)
 
-  * `src/usd_profiles_nvidia/` - Current Python package source
-  * `src/omni/usd_profiles/` - Compatibility import package
+  * `src/usd_profiles/` - Current Python package source
+  * `../legacy/usd-profiles-nvidia/src/omni/usd_profiles/` - Compatibility import package
   * `tests/` - Unit tests and parser/codegen fixtures
   * `tests/resources/` - Minimal and edge-case spec fixtures
   * `examples/python/minimal/` - Minimal runnable codegen example
@@ -49,7 +49,7 @@ Primary use case: author structured profile specs, then generate importable Pyth
     uv run \
       --no-project \
       --with . \
-      python -m usd_profiles_nvidia.codegen \
+      python -m usd_profiles.codegen \
         --docs-root examples/python/minimal/specs \
         --destination-dir _build/minimal \
         --package-name example_profiles
@@ -64,7 +64,7 @@ Primary use case: author structured profile specs, then generate importable Pyth
 ## Use Skills for Task-Specific Work
 
 Repository-level agent skills live in the root `.agents/skills/`. If you add a repeated
-usd-profiles-nvidia workflow, add a matching skill there and reference a runnable example
+usd-profiles workflow, add a matching skill there and reference a runnable example
 (for instance `profiles/examples/python/minimal/`) where practical.
 
 ## Agent Expectations
@@ -77,12 +77,12 @@ usd-profiles-nvidia workflow, add a matching skill there and reference a runnabl
     specs or code generation.
   * Preserve licensing headers and proprietary notices where present.
   * Do not commit generated `_build/`, local virtual environments, or package caches.
-  * Keep profile codegen guidance focused on usd-profiles-nvidia. Runtime validation integration belongs in
+  * Keep profile codegen guidance focused on usd-profiles. Runtime validation integration belongs in
     downstream documentation.
 
 ## Notes
 
   * `profiles.toml` is authoritative when present in a profiles directory; use `profiles.toml.example` for
     documentation-only examples that should not affect Markdown profile parsing.
-  * The package includes compatibility imports under `omni.usd_profiles`; prefer `usd_profiles_nvidia` for new examples.
+  * The legacy `usd-profiles-nvidia` package provides `omni.usd_profiles`; prefer `usd_profiles` for new examples.
   * Sphinx support is optional and separate from the core codegen flow.

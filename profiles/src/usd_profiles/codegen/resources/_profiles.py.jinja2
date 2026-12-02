@@ -1,0 +1,47 @@
+{#
+SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-#}
+{{ header }}
+from enum import Enum
+
+from ._api import Profile
+from ._api import ProfileFeature as ProfileFeature
+from ._features import Features as Features
+
+
+class Profiles(Profile, Enum):
+    """
+    An enumeration of all profiles.
+    """
+{% for profile in profiles %}
+    {%- set resolved_features = profiles.find_features(profile, features) %}
+    {{ profile.enum_id_version }} = (
+        "{{ profile.namespaced_id }}",
+        "{{ profile.version }}",
+        {{ profile.html_path | tojson if profile.html_path else 'None' }},
+        {%- if resolved_features %}
+        [
+            {%- for profile_feature, feature in resolved_features %}
+            Features.{{ feature.enum_id_version }},
+            {%- endfor %}
+        ],
+        {%- else %}
+        [],
+        {%- endif %}
+        [],
+        {%- if resolved_features %}
+        [
+            {%- for profile_feature, feature in resolved_features %}
+            ProfileFeature(Features.{{ feature.enum_id_version }}, optional={{ profile_feature.optional }}),
+            {%- endfor %}
+        ],
+        {%- else %}
+        [],
+        {%- endif %}
+    )
+{%- endfor %}
+    # Aliases for latest values
+    {%- for profile in profiles.latest_values() if profile.enum_id != profile.enum_id_version %}
+    {{ profile.enum_id }} = {{ profile.enum_id_version }}
+    {%- endfor %}

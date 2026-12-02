@@ -5,16 +5,16 @@
 import os
 from pathlib import Path
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase, get_url
 from pxr import Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     AnchoredAssetPathsChecker,
     SupportedFileTypesChecker,
     UsdzUdimLimitationChecker,
     normalize_url,
 )
-from usd_validation_nvidia.tests import IsAFailure, IsAWarning
+from usd_validate.tests import IsAFailure, IsAWarning
 
 data_path = Path(os.path.abspath(__file__)).parent / "data"
 

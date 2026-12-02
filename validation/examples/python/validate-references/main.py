@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Reference-based USD Validation NVIDIA feature plugin example."""
+"""Reference-based USD Validate feature plugin example."""
 
 from example_validate_references import Features
-from usd_validation_nvidia import register_features, unregister_features
+from usd_validate import register_features, unregister_features
 
 # [snippet:referenced-features]
 EXAMPLE_DEFAULT_PRIM_FEATURE = Features.EX_001

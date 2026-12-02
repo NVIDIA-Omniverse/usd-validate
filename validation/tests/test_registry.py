@@ -5,7 +5,7 @@ import unittest
 import unittest.mock
 from dataclasses import dataclass
 
-from usd_validation_nvidia import IdVersion, Registry, SemVer, VersionedRegistry
+from usd_validate import IdVersion, Registry, SemVer, VersionedRegistry
 
 
 @dataclass
@@ -17,6 +17,37 @@ class Item:
 class ItemRegistry(VersionedRegistry[Item]):
     def create_key(self, value: Item) -> IdVersion:
         return IdVersion(value.id, SemVer(value.version))
+
+
+class IdVersionTest(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(IdVersion.parse("example"), IdVersion("example"))
+        self.assertEqual(IdVersion.parse("example.v1"), IdVersion("example.v1"))
+        self.assertEqual(IdVersion.parse("example@1.2.3"), IdVersion("example", SemVer("1.2.3")))
+        self.assertEqual(IdVersion.parse(" example @ 1.2.3 "), IdVersion("example", SemVer("1.2.3")))
+        self.assertEqual(IdVersion.parse("example@1.2.3-rc.1+build"), IdVersion("example", SemVer("1.2.3-rc.1+build")))
+
+    def test_parse_invalid(self):
+        with self.assertRaises(ValueError):
+            IdVersion.parse("")
+        with self.assertRaises(ValueError):
+            IdVersion.parse(" ")
+        with self.assertRaises(ValueError):
+            IdVersion.parse("@1.0.0")
+        with self.assertRaises(ValueError):
+            IdVersion.parse("example@")
+        with self.assertRaises(ValueError):
+            IdVersion.parse("example@1.0.0@2.0.0")
+        with self.assertRaises(ValueError):
+            IdVersion.parse("example@invalid")
+        with self.assertRaises(ValueError):
+            IdVersion.parse("example@latest")
+
+    def test_ordering(self):
+        keys = [IdVersion("example"), IdVersion("example", SemVer("2.0.0")), IdVersion("example", SemVer("1.0.0"))]
+        self.assertEqual(sorted(keys), list(reversed(keys)))
+        self.assertLess(IdVersion("a"), IdVersion("b", SemVer("1.0.0")))
+        self.assertFalse(IdVersion("example") < IdVersion("example"))
 
 
 class RegistryTest(unittest.TestCase):

@@ -3,7 +3,7 @@
 #
 import unittest
 
-from usd_validation_nvidia import deprecated
+from usd_validate import deprecated
 
 
 class TestDeprecate(unittest.TestCase):

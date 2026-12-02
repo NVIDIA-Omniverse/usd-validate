@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from common import get_url
 from pxr import Ar, Sdf, Usd, UsdGeom
-from usd_validation_nvidia import (
+from usd_validate import (
     ComplianceChecker,
     LocalUriResolver,
     ParameterMapping,
@@ -39,7 +39,7 @@ class ComplianceCheckerTest(unittest.IsolatedAsyncioTestCase):
             relative_asset = str(asset.relative_to(root))
 
             with patch(
-                "usd_validation_nvidia._compliance_checker.UsdUtils.ComputeAllDependencies",
+                "usd_validate._compliance_checker.UsdUtils.ComputeAllDependencies",
                 return_value=([], [], []),
             ) as compute_dependencies:
                 ComplianceChecker._check_dependencies(relative_asset, Ar.GetResolver().GetCurrentContext())

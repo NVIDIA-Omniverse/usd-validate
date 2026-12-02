@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from shutil import copytree
 
-from usd_profiles_nvidia.api import FeatureRef, Profile, ProfileFeature
-from usd_profiles_nvidia.parsers import ProfilesParser
-from usd_profiles_nvidia.toml import TomlProfilesParser
+from usd_profiles.api import FeatureRef, Profile, ProfileFeature
+from usd_profiles.parsers import ProfilesParser
+from usd_profiles.toml import TomlProfilesParser
 
 
 class TestTomlProfilesParser(unittest.TestCase):

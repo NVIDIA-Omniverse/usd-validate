@@ -4,7 +4,7 @@
 import unittest
 from unittest.mock import Mock
 
-from usd_validation_nvidia import SemVer
+from usd_validate import SemVer
 
 
 class SemVerTest(unittest.TestCase):

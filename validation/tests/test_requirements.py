@@ -3,19 +3,23 @@
 #
 
 import unittest
+from collections.abc import MutableSet
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from unittest.mock import Mock
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     Parameter,
+    RequirementRefSet,
     RequirementsRegistry,
     add_registry_requirement_callback,
     register_requirements,
     unregister_requirements,
 )
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
-from usd_validation_nvidia.capabilities import RequirementRef as RequirementRefDTO
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import RequirementRef as RequirementRefDTO
+from usd_validate.registries import RequirementRefSet as RegistryRequirementRefSet
 
 
 class MyRule1(BaseRuleChecker): ...
@@ -383,7 +387,7 @@ class RequirementTests(unittest.TestCase):
         # anymore) must still be allowed to emit Issues against the requirement —
         # otherwise Issue.__post_init__ raises "Rule X is not registered to
         # requirement Y" and the rule check fails uncaught.
-        from usd_validation_nvidia import Issue, IssueSeverity
+        from usd_validate import Issue, IssueSeverity
 
         @register_requirements(self.REQUIREMENT_001, override=True)
         class MyRule4(MyRule1): ...
@@ -543,3 +547,69 @@ class RequirementTests(unittest.TestCase):
             callback.assert_called_once()
         finally:
             unregister_requirements(MyRule3)
+
+
+class TestRequirementRefSet(unittest.TestCase):
+    def test_replacement_preserves_position_and_full_metadata(self):
+        original = RequirementRefDTO("REQ.001", "1.0.0")
+        other = RequirementRefDTO("REQ.002", "1.0.0")
+        updated = RequirementDTO("REQ.001", "1.0.0", message="Updated metadata")
+        requirements = RequirementRefSet([original, other])
+
+        requirements.add(updated)
+
+        self.assertEqual(len(requirements), 2)
+        self.assertEqual(list(requirements), [updated, other])
+        self.assertIs(next(iter(requirements)), updated)
+        self.assertIn(original, requirements)
+        self.assertIs(RequirementRefSet, RegistryRequirementRefSet)
+
+    def test_versions_are_distinct_and_not_resolved(self):
+        references = [
+            RequirementRefDTO("REQ.001"),
+            RequirementRefDTO("REQ.001", "1.0.0"),
+            RequirementRefDTO("REQ.001", "2.0.0"),
+        ]
+        requirements = RequirementRefSet(iter(references))
+
+        self.assertEqual(list(requirements), references)
+        self.assertNotIn(RequirementRefDTO("REQ.001", "3.0.0"), requirements)
+
+    def test_update_and_removal_use_reference_identity(self):
+        definition = SimpleNamespace(code="REQ.001", version="1.0.0", message="Unhashable metadata")
+        other = RequirementRefDTO("REQ.002", "1.0.0")
+        requirements = RequirementRefSet()
+        self.assertFalse(requirements)
+        requirements.update(iter([definition, other]))
+        requirements.discard(RequirementRefDTO("missing"))
+        requirements.discard(RequirementRefDTO("REQ.001", "1.0.0"))
+        self.assertEqual(list(requirements), [other])
+
+        requirements.add(definition)
+        self.assertEqual(list(requirements), [other, definition])
+        requirements.difference_update(iter([RequirementRefDTO("REQ.002", "1.0.0"), RequirementRefDTO("missing")]))
+        self.assertEqual(list(requirements), [definition])
+
+    def test_difference_update_with_itself(self):
+        requirements = RequirementRefSet([RequirementRefDTO("REQ.001"), RequirementRefDTO("REQ.002")])
+        requirements.difference_update(requirements)
+        self.assertFalse(requirements)
+
+    def test_mutable_set_interface_and_operators_use_reference_identity(self):
+        first = RequirementRefDTO("REQ.001", "1.0.0")
+        second = RequirementRefDTO("REQ.002", "1.0.0")
+        definition = RequirementDTO("REQ.001", "1.0.0", message="Full metadata")
+        requirements = RequirementRefSet([definition])
+
+        self.assertIsInstance(requirements, MutableSet)
+        self.assertEqual(requirements, RequirementRefSet([first]))
+        self.assertNotIn(None, requirements)
+        self.assertNotIn("REQ.001", requirements)
+        self.assertEqual(list(requirements | RequirementRefSet([second])), [definition, second])
+        self.assertEqual(requirements & RequirementRefSet([first]), RequirementRefSet([first]))
+        self.assertEqual(requirements - RequirementRefSet([first]), RequirementRefSet())
+
+        requirements |= RequirementRefSet([second])
+        self.assertEqual(list(requirements), [definition, second])
+        requirements -= RequirementRefSet([first])
+        self.assertEqual(list(requirements), [second])

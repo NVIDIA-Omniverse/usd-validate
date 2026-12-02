@@ -1,13 +1,13 @@
-# USD Validation NVIDIA Notices
+# USD Validate Notices
 
 ## Project License
 
-USD Validation NVIDIA is provided under the [Apache License, Version 2.0 and Creative Commons Attribution 4.0
+USD Validate is provided under the [Apache License, Version 2.0 and Creative Commons Attribution 4.0
 International Public License](LICENSE).
 
 ## Runtime License Notices
 
-These licenses pertain to the USD Validation NVIDIA Python packages built from this
+These licenses pertain to the USD Validate Python packages built from this
 repository.
 
 OpenUSD uses many 3rd Party OSS to build and at runtime. Most of these are isolated to individual modules
@@ -17,20 +17,28 @@ description authoring context.
 This repository does not use or redistribute generated `usd-deps` license files. The individual license entries below
 therefore link to the upstream projects directly.
 
-- [USD Validation NVIDIA](#usd-validation-nvidia-license)
+- [usd-validate](#usd-validate-license)
+- [usd-validation-nvidia](#usd-validation-nvidia-license)
 - [OpenUSD / usd-core](#openusd--usd-core-license)
+- [USD Exchange / usd-exchange](#usd-exchange--usd-exchange-license)
 - [NumPy](#numpy-license)
-- [USD Profiles NVIDIA](#usd-profiles-nvidia-license)
+- [usd-profiles](#usd-profiles-license)
+- [usd-profiles-nvidia](#usd-profiles-nvidia-license)
 - [Jinja2](#jinja2-license)
 - [markdown-it-py](#markdown-it-py-license)
 - [Tomli](#tomli-license)
 - [Python](#python-license)
+- [Docutils](#docutils-license)
 - [Sphinx](#sphinx-license)
 - [MyST-Parser](#myst-parser-license)
 
 ## Individual Licenses
 
-### USD Validation NVIDIA License
+### usd-validate License
+
+- [Apache License, Version 2.0 and Creative Commons Attribution 4.0 International Public License](LICENSE)
+
+### usd-validation-nvidia License
 
 - [Apache License, Version 2.0 and Creative Commons Attribution 4.0 International Public License](LICENSE)
 
@@ -38,11 +46,20 @@ therefore link to the upstream projects directly.
 
 - [Tomorrow Open Source Technology License 1.0](https://github.com/PixarAnimationStudios/OpenUSD/blob/release/LICENSE.txt)
 
+### USD Exchange / usd-exchange License
+
+- Optional USD provider selected by the `usdex` extra.
+- [Apache License, Version 2.0](https://github.com/NVIDIA-Omniverse/usd-exchange/blob/main/LICENSE.md)
+
 ### NumPy License
 
 - [BSD-3-Clause](https://numpy.org/doc/stable/license.html)
 
-### USD Profiles NVIDIA License
+### usd-profiles License
+
+- [Apache License, Version 2.0 and Creative Commons Attribution 4.0 International Public License](LICENSE)
+
+### usd-profiles-nvidia License
 
 - [Apache License, Version 2.0 and Creative Commons Attribution 4.0 International Public License](LICENSE)
 
@@ -61,6 +78,17 @@ therefore link to the upstream projects directly.
 ### Python License
 
 - [Python Software Foundation License](https://docs.python.org/3/license.html)
+
+### Docutils License
+
+- Docutils is used by the Sphinx integration shipped in `usd-profiles` and is declared as a runtime dependency.
+  Docutils itself is installed separately; no Docutils source files are copied into these wheels.
+- Attribution: David Goodger and the Docutils contributors. The imported `docutils.nodes` and
+  `docutils.statemachine` modules are dedicated to the public domain in their source headers.
+- [Public domain dedication and per-file copyright/license exceptions](https://docutils.sourceforge.io/COPYING.html).
+  The Docutils distribution also includes files under BSD-2-Clause and other terms listed there; those files retain
+  their upstream copyright notices and licenses. These terms apply to Docutils, while the `usd_profiles.sphinx`
+  integration source shipped here remains Apache-2.0 as identified in its file headers.
 
 ### Sphinx License
 

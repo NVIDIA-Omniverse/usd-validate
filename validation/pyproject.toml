@@ -1,7 +1,7 @@
 [project]
-name = "usd-validation-nvidia"
+name = "usd-validate"
 dynamic = ["version"]
-description = "USD Validation NVIDIA"
+description = "USD Validate"
 authors = [
     {name = "NVIDIA"},
 ]
@@ -11,9 +11,9 @@ readme = "README.md"
 requires-python = ">=3.10,<3.15"
 
 [project.urls]
-Repository = "https://github.com/NVIDIA-Omniverse/usd-validation-nvidia"
-Changelog = "https://github.com/NVIDIA-Omniverse/usd-validation-nvidia/blob/main/validation/CHANGELOG.md"
-Documentation = "https://nvidia-omniverse.github.io/usd-validation-nvidia/"
+Repository = "https://github.com/NVIDIA-Omniverse/usd-validate"
+Changelog = "https://github.com/NVIDIA-Omniverse/usd-validate/blob/main/validation/CHANGELOG.md"
+Documentation = "https://nvidia-omniverse.github.io/usd-validate/"
 
 [project.optional-dependencies]
 usd = [
@@ -28,23 +28,27 @@ path = "../VERSION.md"
 pattern = "^(?P<version>.+)$"
 
 [project.scripts]
-nvidia_usd_validate = "usd_validation_nvidia:cli_main"
+usd-validate = "usd_validate:cli_main"
 
-[project.entry-points."omni.asset_validator"]
-default = "usd_validation_nvidia:DefaultPlugin"
-
-[tool.hatch.build]
-artifacts = [
-    "src/usd_validation_nvidia/capabilities",
-]
+[project.entry-points."usd_validate"]
+default = "usd_validate:DefaultPlugin"
 
 [tool.hatch.build.targets.sdist.force-include]
 "../LICENSE" = "LICENSE"
 "../THIRD_PARTY_NOTICES.md" = "THIRD_PARTY_NOTICES.md"
+"../specs" = "specs"
+
+[tool.hatch.build.hooks.usd-profiles]
+docs-root = ["specs", "../specs"]
+package-name = "usd_validate.capabilities"
+reverse-domain = "com.nvidia.usd"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/usd_validation_nvidia", "src/omni"]
+packages = ["src/usd_validate"]
 
 [build-system]
-requires = ["hatchling"] # SWIPAT filed under: http://nvbugs/5866335
+requires = [
+    "hatchling", # SWIPAT filed under: http://nvbugs/5866335
+    "usd-profiles>=1.24.0", # Source defined in the top-level pyproject.toml
+]
 build-backend = "hatchling.build"

@@ -4,7 +4,7 @@
 
 from common import AsyncioValidationTestCase, get_url
 from pxr import Sdf, Usd, UsdGeom, UsdShade
-from usd_validation_nvidia import (
+from usd_validate import (
     IssuePredicates,
     SkelBindingAPIAppliedChecker,
     UsdDanglingMaterialBinding,
@@ -13,7 +13,7 @@ from usd_validation_nvidia import (
     UsdGeomSubsetParentIsImageableChecker,
     UsdLuxSchemaChecker,
 )
-from usd_validation_nvidia.tests import IsAFailure
+from usd_validate.tests import IsAFailure
 
 
 class UsdDanglingMaterialBindingChecker(AsyncioValidationTestCase):

@@ -1,0 +1,41 @@
+[project]
+name = "usd-validation-nvidia"
+dynamic = ["version"]
+description = "Compatibility shims for usd-validate"
+authors = [{name = "NVIDIA"}]
+license = {text = "Apache-2.0 AND CC-BY-4.0"}
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+dependencies = ["usd-validate>=1.23.0"]
+
+[project.urls]
+Repository = "https://github.com/NVIDIA-Omniverse/usd-validate"
+Changelog = "https://github.com/NVIDIA-Omniverse/usd-validate/blob/main/validation/CHANGELOG.md"
+Documentation = "https://nvidia-omniverse.github.io/usd-validate/"
+
+[project.scripts]
+nvidia_usd_validate = "usd_validate:cli_main"
+
+[project.optional-dependencies]
+usd = ["usd-validate[usd]>=1.23.0"]
+usdex = ["usd-validate[usdex]>=1.23.0"]
+numpy = ["usd-validate[numpy]>=1.23.0"]
+
+[tool.uv.sources]
+usd-validate = {workspace = true}
+
+[tool.hatch.version]
+path = "../../VERSION.md"
+pattern = "^(?P<version>.+)$"
+
+[tool.hatch.build.targets.sdist.force-include]
+"../../LICENSE" = "LICENSE"
+"../../THIRD_PARTY_NOTICES.md" = "THIRD_PARTY_NOTICES.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/usd_validation_nvidia", "src/omni"]
+
+[build-system]
+requires = ["hatchling"] # SWIPAT filed under: http://nvbugs/5866335
+build-backend = "hatchling.build"

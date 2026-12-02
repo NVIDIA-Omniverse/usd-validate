@@ -29,17 +29,40 @@ Avoiding unnecessary subdivision enables:
 
 ## Examples
 
+### Valid: Explicit subdivision choice without normals
+
+```usd
+#usda 1.0
+
+def Mesh "ExplicitPolygon"
+{
+    uniform token subdivisionScheme = "none"
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+}
+```
+
 ### Invalid: Unnecessary subdivision on simple shape
 
 ```usd
 #usda 1.0
 
 def Mesh "OverSubdividedCube" {
-    uniform token subdivisionScheme = "catmullClark"
+    # An unauthored subdivisionScheme defaults to "catmullClark".
     int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
-    int[] faceVertexIndices = [0, 1, 2, 3, ...]
-    normal3f[] normals = [(0,0,1), (0,0,1), (0,0,1), (0,0,1), ...] # Meshes that have normals should not have subdivision attributes
-    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0), ...]
+    int[] faceVertexIndices = [
+        0, 3, 2, 1,  # Bottom (-Z)
+        3, 7, 6, 2,  # Front (+Y)
+        1, 2, 6, 5,  # Right (+X)
+        0, 1, 5, 4,  # Back (-Y)
+        0, 4, 7, 3,  # Left (-X)
+        4, 5, 6, 7   # Top (+Z)
+    ]
+    normal3f[] normals = [(0, 0, -1), (0, 1, 0), (1, 0, 0), (0, -1, 0), (-1, 0, 0), (0, 0, 1)] (
+        interpolation = "uniform"
+    )
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
 }
 ```
 
@@ -51,9 +74,31 @@ def Mesh "OverSubdividedCube" {
 def Mesh "SimpleCube" {
     uniform token subdivisionScheme = "none"
     int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
-    int[] faceVertexIndices = [0, 1, 2, 3, ...]
-    normal3f[] normals = [(0,0,1), (0,0,1), (0,0,1), (0,0,1), ...]
-    point3f[] points = [(0,0,0), (1,0,0), (1,1,0), (0,1,0), ...]
+    int[] faceVertexIndices = [
+        0, 3, 2, 1,  # Bottom (-Z)
+        3, 7, 6, 2,  # Front (+Y)
+        1, 2, 6, 5,  # Right (+X)
+        0, 1, 5, 4,  # Back (-Y)
+        0, 4, 7, 3,  # Left (-X)
+        4, 5, 6, 7   # Top (+Z)
+    ]
+    normal3f[] normals = [(0, 0, -1), (0, 1, 0), (1, 0, 0), (0, -1, 0), (-1, 0, 0), (0, 0, 1)] (
+        interpolation = "uniform"
+    )
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
+}
+```
+
+### Invalid: Missing subdivision choice without normals
+
+```usd
+#usda 1.0
+
+def Mesh "ImplicitSubdivision"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
 }
 ```
 
@@ -62,7 +107,7 @@ def Mesh "SimpleCube" {
 - Fix in source application
 
 ## Validation
-USD Validation NVIDIA includes a check that warns when meshes leave `subdivisionScheme` undefined, because the default value is `catmullClark` and may not be intended.
+USD Validate includes a check that warns when meshes leave `subdivisionScheme` undefined, because the default value is `catmullClark` and may not be intended.
 
 ## For More Information
 - [UsdGeom Mesh Documentation](https://openusd.org/release/api/class_usd_geom_mesh.html)

@@ -1,0 +1,39 @@
+#usda 1.0
+
+def Xform "Valid"
+{
+    uniform token purpose = "render"
+    token[] tokenArray = ["a", "", "b"] (allowedTokens = ["a", "b", ""])
+    string stringValue = "a" (allowedTokens = ["a", "b"])
+    string[] stringArray = ["a", "b"] (allowedTokens = ["a", "b"])
+    token unrestricted = "anything"
+    token emptyAllowedTokens = "anything" (allowedTokens = [])
+}
+
+def Xform "Invalid"
+{
+    uniform token purpose = "bogus"
+    token[] tokenArray = ["a", "c", "d"] (allowedTokens = ["a", "b"])
+    string stringValue = "c" (allowedTokens = ["a", "b"])
+    string[] stringArray = ["a", "c"] (allowedTokens = ["a", "b"])
+}
+
+def Xform "EmptyToken"
+{
+    uniform token purpose = ""
+}
+
+def Xform "Sampled"
+{
+    token visibility.timeSamples = { 1: "inherited", 2: "bogus", 3: "hidden" }
+}
+
+def Xform "Fallback"
+{
+    uniform token purpose = "default" (allowedTokens = ["render"])
+}
+
+def Xform "NotFallback"
+{
+    uniform token purpose = "proxy" (allowedTokens = ["render"])
+}

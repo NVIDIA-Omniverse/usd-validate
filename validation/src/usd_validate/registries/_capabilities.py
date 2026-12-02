@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+from collections.abc import Callable, Iterable
+
+from ..capabilities import CapabilityProtocol, RequirementRefProtocol
+from ..utils import EventListener, SemVer, deprecated, singleton
+from ._registry import IdVersion, VersionedRegistry
+from ._requirements import Requirement, RequirementsRegistry
+
+__all__ = [
+    "Capability",
+    "CapabilityRegistry",
+    "add_registry_capability_callback",
+    "register_capabilities",
+    "register_capability",
+    "unregister_capabilities",
+    "unregister_capability",
+]
+
+
+Capability = CapabilityProtocol
+""" Left for backwards compatibility. """
+
+
+@singleton
+class CapabilityRegistry(VersionedRegistry[Capability]):
+    """
+    A singleton class that keeps capabilities.
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    def create_key(self, value: Capability) -> IdVersion:
+        return IdVersion(value.id, SemVer(value.version))
+
+    @property
+    def capabilities(self) -> list[Capability]:
+        """Get all capabilities (all versions)."""
+        return list(self)
+
+    @property
+    def latest_capabilities(self) -> list[Capability]:
+        """Get only the latest version of each capability."""
+        return self.latest_values()
+
+    def get_requirements(self, capability: Capability) -> list[Requirement | RequirementRefProtocol]:
+        """
+        Return requirements owned by a capability.
+
+        Args:
+            capability: Concrete capability.
+
+        Returns:
+            Capability requirements found in the registry, otherwise the original references.
+        """
+        return RequirementsRegistry().resolve_requirements(capability.requirements)
+
+    def get_fail_on_warning(self, capability: Capability) -> list[Requirement | RequirementRefProtocol]:
+        """
+        Return the requirements a capability lists in ``fail_on_warning``. A WARNING on one of them fails it.
+
+        Args:
+            capability: Concrete capability.
+
+        Returns:
+            Listed requirements found in the registry, otherwise the original references. A capability without
+            ``fail_on_warning`` lists none.
+        """
+        return RequirementsRegistry().resolve_requirements(list(getattr(capability, "fail_on_warning", ())))
+
+    @deprecated("Use keys() instead")
+    def get_capability_ids(self) -> list[str]:
+        return [key.id for key in self.keys()]
+
+    @deprecated("Use add() instead")
+    def add_capability(self, capability: Capability) -> None:
+        """
+        Add a capability to the registry.
+
+        Args:
+            capability: The capability to add
+
+        Raises:
+            ValueError: If a capability with the same ID and version already exists
+        """
+        self.add(capability)
+
+    @deprecated("Use find() instead")
+    def find_capability(self, id: str, version: str | None = None) -> Capability | None:
+        """
+        Find a capability by ID and version.
+
+        Args:
+            id: The capability ID
+            version: The version to find, defaults to latest
+
+        Returns:
+            The capability if found, None otherwise
+        """
+        return self.find(id, version)
+
+
+def register_capability(capability: Capability) -> None:
+    """
+    Register a capability.
+
+    Args:
+        capability: The capability to register.
+    """
+    CapabilityRegistry().add(capability)
+
+
+def unregister_capability(capability: Capability) -> None:
+    """
+    Unregister a capability.
+
+    Args:
+        capability: The capability to unregister.
+    """
+    CapabilityRegistry().remove(capability)
+
+
+def register_capabilities(capabilities: Iterable[Capability]) -> bool:
+    """
+    Register multiple capabilities, skipping any already registered.
+
+    Args:
+        capabilities: An iterable of capabilities to register.
+
+    Returns:
+        True if every capability was registered, False if any were skipped.
+    """
+    return CapabilityRegistry().add_all(capabilities)
+
+
+def unregister_capabilities(capabilities: Iterable[Capability]) -> bool:
+    """
+    Unregister multiple capabilities by ID and version, skipping any not registered.
+
+    Args:
+        capabilities: An iterable of capabilities to unregister.
+
+    Returns:
+        True if every capability was unregistered, False if any were missing.
+    """
+    return CapabilityRegistry().remove_all(capabilities)
+
+
+def add_registry_capability_callback(callback: Callable[[], None]) -> EventListener:
+    """
+    Add a callback to be called when a capability is registered or deregistered.
+    Returns a subscription object that can be used to unsubscribe.
+
+    Args:
+        callback: The callback to add.
+
+    Returns:
+        A subscription object that can be used to unsubscribe.
+    """
+    return CapabilityRegistry().add_callback(callback)

@@ -30,6 +30,26 @@ The `Code` is local to the authoring package until code generation qualifies it 
 Use `Validator` as documentation metadata for the rule that enforces the requirement. Generated Python requirement
 objects are bound to rules by the validation plugin with `register_requirements(...)`.
 
+### Compatibility
+
+Compatibility identifies the runtimes a requirement applies to. Built-in values are `core-usd`, `open-usd`, `rtx`, `kit`,
+`kit-107+`, `physx`, `omniverse`, and `other`. Aliases such as `OpenUSD` normalize to their built-in names (`open-usd`).
+You can also use custom names without registration. Repeat roles to combine runtimes, such as built-in `OpenUSD` and
+custom `Newton`:
+
+```markdown
+| Compatibility | {compatibility}`OpenUSD` {compatibility}`Newton` |
+```
+
+### Tags
+
+Tags categorize requirements. Built-in values are `essential`, `correctness`, `limitation`, `high-quality`, `performance`,
+and `unknown`. You can combine these with custom tags without registration:
+
+```markdown
+| Tags | {tag}`correctness` {tag}`performance` {tag}`org.example.robotics` |
+```
+
 ## Parameters
 
 Requirement parameters define values that validation rules can read through `self.parameters`. They are the right place
@@ -39,15 +59,17 @@ changing the rule code.
 ```markdown
 ## Parameters
 
-| Parameter    | Type  | Default Value |
-|--------------|-------|---------------|
-| MAX_X_METERS | float | 6.0           |
-| MAX_Y_METERS | float | 6.0           |
-| MAX_Z_METERS | float | 4.0           |
+| Parameter         | Type                       | Default Value    |
+|-------------------|----------------------------|------------------|
+| MAX_X_METERS      | float                      | 6.0              |
+| MAX_PRIMS         | int                        | 1000             |
+| INCLUDE_CHILDREN  | bool                       | true             |
+| GRAVITY_DIRECTION | tuple[float, float, float] | (0.0, 0.0, -1.0) |
+| UP_AXIS           | enum("Y", "Z")             | Z                |
 ```
 
-Supported parameter types are `int`, `bool`, `float`, and `enum("A", "B", "C")`. Default values are parsed into the
-generated package and can be overridden at runtime.
+Supported parameter types are `int`, `bool`, `float`, `tuple[float, ...]`, and `enum("A", "B", "C")`.
+Default values are parsed into the generated package and can be overridden at runtime.
 
 ## Optional Sections
 

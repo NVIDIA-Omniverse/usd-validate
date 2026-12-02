@@ -13,11 +13,12 @@ Test requirement with parameters.
 
 ## Parameters
 
-| Parameter     | Type                 | Default Value |
-|---------------|----------------------|---------------|
-| UP_AXIS       | enum("X", "Y", "Z")  | X             |
-| NESTING_LEVEL | int                  | 0             |
-| ENABLED       | bool                 | false         |
+| Parameter         | Type                       | Default Value    |
+|-------------------|----------------------------|------------------|
+| UP_AXIS           | enum("X", "Y", "Z")        | X                |
+| NESTING_LEVEL     | int                        | 0                |
+| ENABLED           | bool                       | false            |
+| GRAVITY_DIRECTION | tuple[float, float, float] | (0.0, 0.0, -1.0) |
 
 ## Description
 

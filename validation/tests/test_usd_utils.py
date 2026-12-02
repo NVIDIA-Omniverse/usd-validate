@@ -4,9 +4,9 @@
 import unittest
 from unittest import mock
 
-import usd_validation_nvidia.utils._usd_utils as usd_utils
+import usd_validate.utils._usd_utils as usd_utils
 from pxr import Sdf, Sdr, Usd
-from usd_validation_nvidia import get_sdf_type_for_shader_property
+from usd_validate import get_sdf_type_for_shader_property
 
 
 @unittest.skipIf(Usd.GetVersion() < (0, 24, 11), "SdfTypeIndicator not available before USD 24.11")

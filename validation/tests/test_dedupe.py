@@ -4,7 +4,7 @@
 import unittest
 from dataclasses import dataclass
 
-from usd_validation_nvidia.utils import DedupeInfo, DedupeMetaclass
+from usd_validate.utils import DedupeInfo, DedupeMetaclass
 
 
 class DedupeMetaclassTests(unittest.TestCase):

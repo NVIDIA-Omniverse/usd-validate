@@ -12,9 +12,23 @@ from tempfile import TemporaryDirectory
 
 
 class TestWheel(unittest.TestCase):
+    def test_codegen_resources(self):
+        resources = importlib.resources.files("usd_profiles.codegen.resources")
+        for name in (
+            "__init__",
+            "_capabilities",
+            "_examples",
+            "_features",
+            "_parameters",
+            "_profiles",
+            "_requirements",
+        ):
+            with self.subTest(template=name):
+                template = resources / f"{name}.py.jinja2"
+                self.assertTrue(template.read_text(encoding="utf-8").strip())
 
     def test_sphinx_artifacts(self):
-        style_css = importlib.resources.files("usd_profiles_nvidia") / "sphinx" / "static" / "_static" / "_style.css"
+        style_css = importlib.resources.files("usd_profiles") / "sphinx" / "static" / "_static" / "_style.css"
 
         self.assertTrue(style_css.is_file(), f"Expected packaged Sphinx CSS at {style_css}")
 
@@ -25,7 +39,7 @@ class TestWheel(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "usd_profiles_nvidia.codegen",
+                    "usd_profiles.codegen",
                     "--docs-root",
                     "tests/resources/simple-spec",
                     "--destination-dir",

@@ -1,13 +1,13 @@
 [project]
 name = "usd-validation-minimal-plugin"
 version = "0.1.0"
-description = "Minimal USD Validation NVIDIA plugin example"
+description = "Minimal USD Validate plugin example"
 requires-python = ">=3.10,<3.15"
 dependencies = [
-    "usd-validation-nvidia[usd]",
+    "usd-validate[usd]",
 ]
 
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 minimal_example = "main:Plugin"
 
 [build-system]

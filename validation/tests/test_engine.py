@@ -16,7 +16,7 @@ from unittest.mock import ANY, Mock
 
 from common import get_url
 from pxr import Ar, Sdf, Usd, UsdGeom, UsdShade
-from usd_validation_nvidia import (
+from usd_validate import (
     ArticulationChecker,
     AssetLocatedCallback,
     AssetProgress,
@@ -40,6 +40,7 @@ from usd_validation_nvidia import (
     LayerSpecChecker,
     ManifoldChecker,
     MassChecker,
+    MaterialNestingChecker,
     MaterialOldMdlSchemaChecker,
     MaterialOutOfScopeChecker,
     MaterialPathChecker,
@@ -77,6 +78,9 @@ from usd_validation_nvidia import (
     UsdShadeMaterialBindingRelationships,
     UsdShadeShaderSdrCompliance,
     UsdShadeSubsetsMaterialBindFamilyChecker,
+    UsdValidationAPISchemaApplicabilityChecker,
+    UsdValidationAttributeAllowedTokensChecker,
+    UsdValidationAttributeHardLimitsChecker,
     UsdValidationAttributeTypeMismatchChecker,
     UsdzPackageValidator,
     UserParameter,
@@ -91,15 +95,16 @@ from usd_validation_nvidia import (
     skip_unless,
     unregister_requirements,
 )
-from usd_validation_nvidia.capabilities import Capabilities
-from usd_validation_nvidia.capabilities import Capability as CapabilityDTO
-from usd_validation_nvidia.capabilities import Feature as FeatureDTO
-from usd_validation_nvidia.capabilities import Features
-from usd_validation_nvidia.capabilities import Profile as ProfileDTO
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
-from usd_validation_nvidia.capabilities import RequirementRef as RequirementRefDTO
-from usd_validation_nvidia.capabilities import Requirements
-from usd_validation_nvidia.tests import (
+from usd_validate.capabilities import Capabilities
+from usd_validate.capabilities import Capability as CapabilityDTO
+from usd_validate.capabilities import Feature as FeatureDTO
+from usd_validate.capabilities import Features
+from usd_validate.capabilities import Profile as ProfileDTO
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import RequirementRef as RequirementRefDTO
+from usd_validate.capabilities import Requirements
+from usd_validate.registries import ProfileRegistry
+from usd_validate.tests import (
     AsyncioValidationTestCaseMixin,
     IsAFailure,
     IsAnError,
@@ -416,6 +421,16 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
             ],
         )
 
+    async def testEnableRequirementIdentifier(self):
+        await self.assertRequirementAsync(
+            asset=get_url("Geometry/geometryFail.usda"),
+            requirement="com.nvidia.usd.VG.019@1.0.0",
+            asserts=[
+                IsAWarning(message=ANY, requirement=Requirements.VG_019),
+                IsAWarning(message=ANY, requirement=Requirements.VG_019),
+            ],
+        )
+
     async def test_requirement_not_implemented_ok(self):
         stage = Usd.Stage.CreateInMemory()
         requirement = RequirementDTO(
@@ -498,10 +513,24 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
         engine.disable_requirement(requirement)
         self.assertEqual(len(engine.requirements), 0)
 
+    async def test_enable_disable_requirement_identifier(self):
+        requirement = "com.nvidia.usd.VG.019"
+        engine = ValidationEngine(init_rules=False)
+        engine.enable_requirement(requirement)
+        engine.disable_requirement(requirement)
+        self.assertEqual(len(engine.requirements), 0)
+
     async def test_enable_disable_capability(self):
         engine = ValidationEngine(init_rules=False)
         engine.enable_capability(Capabilities.GEOMETRY)
         engine.disable_capability(Capabilities.GEOMETRY)
+        self.assertEqual(len(engine.requirements), 0)
+
+    async def test_enable_disable_capability_identifier(self):
+        capability = "com.nvidia.usd.geometry"
+        engine = ValidationEngine(init_rules=False)
+        engine.enable_capability(capability)
+        engine.disable_capability(capability)
         self.assertEqual(len(engine.requirements), 0)
 
     async def test_enable_disable_capability_requirement(self):
@@ -515,6 +544,13 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
         engine = ValidationEngine(init_rules=False)
         engine.enable_feature(Features.MINIMAL_PLACEABLE_VISUAL)
         engine.disable_feature(Features.MINIMAL_PLACEABLE_VISUAL)
+        self.assertEqual(len(engine.requirements), 0)
+
+    async def test_enable_disable_feature_identifier(self):
+        feature = "com.nvidia.usd.minimal_placeable_visual"
+        engine = ValidationEngine(init_rules=False)
+        engine.enable_feature(feature)
+        engine.disable_feature(feature)
         self.assertEqual(len(engine.requirements), 0)
 
     async def test_enable_disable_feature_requirement(self):
@@ -689,12 +725,57 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
         engine.disable_profile(profile)
         self.assertEqual(len(engine.requirements), 0)
 
+    async def test_enable_disable_profile_identifier(self):
+        definition = self._create_profile()
+        registry = ProfileRegistry()
+        registry.add(definition)
+        self.addCleanup(registry.remove, definition)
+        profile = definition.id
+        engine = ValidationEngine(init_rules=False)
+        engine.enable_profile(profile)
+        engine.disable_profile(profile)
+        self.assertEqual(len(engine.requirements), 0)
+
     async def test_enable_disable_profile_requirement(self):
         engine = ValidationEngine(init_rules=False)
         engine.enable_profile(self._create_profile())
         engine.disable_requirement(Requirements.VG_025_V1_0_0)
         self.assertTrue(engine.requirements)
         self.assertNotIn(Requirements.VG_025_V1_0_0, engine.requirements)
+
+    async def test_fail_on_warning_affects_context_and_stamping(self):
+        requirement = RequirementDTO(code="ENGINE.WARNING.REQ", version="1.0.0")
+        unlisted = RequirementDTO(code="ENGINE.WARNING.OTHER", version="1.0.0")
+
+        @register_requirements(requirement, unlisted)
+        class WarningRule(BaseRuleChecker):
+            def CheckStage(self, usdStage):
+                self._AddWarning("Listed warning", requirement=requirement)
+                self._AddWarning("Unlisted warning", requirement=unlisted)
+
+        self.addCleanup(unregister_requirements, WarningRule)
+        dependency = FeatureDTO(
+            id="warning-dependency",
+            version="1.0.0",
+            path="",
+            requirements=[requirement, unlisted],
+            fail_on_warning=[RequirementRefDTO(requirement.code, requirement.version)],
+        )
+        feature = FeatureDTO(id="warning-feature", version="1.0.0", path="", dependencies=[dependency])
+        profile = ProfileDTO(id="warning-profile", version="1.0.0", path="", features=[feature])
+        stage = Usd.Stage.CreateInMemory()
+        engine = ValidationEngine(init_rules=False)
+        engine.enable_profile(profile)
+
+        results = engine.validate(stage)
+
+        self.assertEqual([issue.severity for issue in results.issues], [IssueSeverity.WARNING, IssueSeverity.WARNING])
+        self.assertEqual(results.context.failed_requirements, [requirement])
+        self.assertEqual(results.context.profiles[0].status, "FAIL")
+        self.assertIsNone(engine.stamp_asset(stage, results))
+        engine.disable_feature(dependency)
+        self.assertEqual(engine.build_context(results).profiles[0].status, "PASS")
+        self.assertIsNotNone(engine.stamp_asset(stage, results))
 
     async def test_stamp_writes_metadata(self):
         stage = Usd.Stage.CreateInMemory()
@@ -1026,7 +1107,7 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
 
     async def test_rule_condition_skip_reports_info(self):
         @skip_unless(
-            is_importable("_usd_validation_nvidia_missing_schema_for_test"),
+            is_importable("_usd_validate_missing_schema_for_test"),
             reason="Missing test rule support.",
         )
         class RuleConditionSkippedRule(BaseRuleChecker):
@@ -1037,9 +1118,24 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
             asset=get_url("curves.usda"),
             rule=RuleConditionSkippedRule,
             asserts=[
-                IsAnInfo(message="Skipping rule RuleConditionSkippedRule: Missing test rule support."),
+                IsAnInfo(
+                    message="Skipping rule RuleConditionSkippedRule: Missing test rule support.",
+                    rule=RuleConditionSkippedRule,
+                ),
                 IsAnError(message="No rules or requirements have been enabled."),
             ],
+        )
+
+    async def test_rule_condition_skip_without_reason(self):
+        @skip_unless(is_importable("_usd_validate_missing_schema_for_test"))
+        class RuleConditionSkippedRule(BaseRuleChecker):
+            def CheckStage(self, stage: Usd.Stage) -> None:
+                self._AddFailedCheck("Skipped rule should not run.")
+
+        await self.assertRuleAsync(
+            asset=get_url("curves.usda"),
+            rule=RuleConditionSkippedRule,
+            asserts=[IsAnError(message="No rules or requirements have been enabled.")],
         )
 
     async def test_rule_condition_skip_if_false_runs_rule(self):
@@ -1411,6 +1507,9 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
             StageMetadataChecker,
             TextureChecker,
             TypeChecker,
+            UsdValidationAttributeHardLimitsChecker,
+            UsdValidationAttributeAllowedTokensChecker,
+            UsdValidationAPISchemaApplicabilityChecker,
             IndexedPrimvarChecker,
             ManifoldChecker,
             NormalsExistChecker,
@@ -1426,6 +1525,7 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
             UsdAsciiPerformanceChecker,
             DanglingOverPrimChecker,
             DefaultPrimChecker,
+            MaterialNestingChecker,
             MaterialOldMdlSchemaChecker,
             MaterialOutOfScopeChecker,
             MaterialPathChecker,
@@ -1446,21 +1546,20 @@ class ValidationEngineTest(unittest.IsolatedAsyncioTestCase, AsyncioValidationTe
             PhysicsJointChecker,
             RigidBodyChecker,
         ]
-        for native_rule in (
-            UsdValidationAttributeTypeMismatchChecker,
-            UsdLuxEncapsulationRulesValidator,
-            UsdShadeEncapsulationMaterialValidator,
-            UsdShadeMaterialBindingRelationships,
-            UsdShadeMaterialBindingCollectionValidator,
-            UsdShadeShaderSdrCompliance,
-        ):
-            if native_rule.is_implemented():
-                expected_rules.append(native_rule)
-        if UsdzPackageValidator.is_implemented():
-            expected_rules.append(UsdzPackageValidator)
-        else:
-            expected_rules.append(ByteAlignmentChecker)
-            expected_rules.append(CompressionChecker)
+        # Runtime conditions preserve native adapters and fallbacks in the registry.
+        expected_rules.extend(
+            (
+                UsdValidationAttributeTypeMismatchChecker,
+                UsdLuxEncapsulationRulesValidator,
+                UsdShadeEncapsulationMaterialValidator,
+                UsdShadeMaterialBindingRelationships,
+                UsdShadeMaterialBindingCollectionValidator,
+                UsdShadeShaderSdrCompliance,
+                UsdzPackageValidator,
+                ByteAlignmentChecker,
+                CompressionChecker,
+            )
+        )
 
         engine = ValidationEngine(init_rules=True)
         self.assertCountEqual(
@@ -1540,7 +1639,6 @@ class SyncRuleSyncValidationTest(unittest.TestCase, ValidationTestCaseMixin):
 class AsyncRuleAsyncValidationTest(
     unittest.IsolatedAsyncioTestCase, AsyncioValidationTestCaseMixin, ValidationTestCaseMixin
 ):
-
     async def test_validate_async_prim_ok(self):
         class _TestRule(BaseRuleChecker):
             async def CheckPrim(self, prim: Usd.Prim) -> None:
@@ -1601,7 +1699,6 @@ class AsyncRuleAsyncValidationTest(
 
 
 class AsyncRuleSyncValidationTest(unittest.TestCase, ValidationTestCaseMixin):
-
     def test_validate_prim_ok(self):
         class _TestRule(BaseRuleChecker):
             async def CheckPrim(self, prim: Usd.Prim) -> None:
@@ -1790,11 +1887,11 @@ class ValidationContextTest(unittest.TestCase):
             ValidationArgsExec._log_validation_context(context)
 
         log_output = os.linesep.join(cm.output)
-        self.assertIn("Failed requirements ['RB.MB.001'] preclude feature FET004_BASE_NEUTRAL", log_output)
+        self.assertIn("Failed requirements ['RB.MB.001'] preclude capability FET004_BASE_NEUTRAL", log_output)
         self.assertIn("Profile: Prop-Robotics-Neutral (1.0.0)", log_output)
         self.assertIn("FET001_BASE_NEUTRAL (1.0.0)", log_output)
-        self.assertIn("Features:", log_output)
-        self.assertNotIn("FET004_BASE_NEUTRAL", log_output.split("Features:")[1])
+        self.assertIn("Capabilities:", log_output)
+        self.assertNotIn("FET004_BASE_NEUTRAL", log_output.split("Capabilities:")[1])
 
     def test_validation_context_failed_requirements(self):
         requirement_a = RequirementDTO(code="VG.001", version="1.0.0")

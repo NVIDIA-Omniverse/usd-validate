@@ -17,11 +17,3 @@ Test capability for parameter generation.
 ```{requirements-table}
 ```
 
-```{toctree}
-:maxdepth: 1
-:hidden:
-
-requirements/usdgeom-param-test
-requirements/single-enum-test
-```
-

@@ -1,10 +1,10 @@
 [project]
 name = "usd-profiles-minimal-example"
 version = "0.1.0"
-description = "Minimal usd-profiles-nvidia code generation example"
+description = "Minimal usd-profiles code generation example"
 requires-python = ">=3.10,<3.15"
 dependencies = [
-    "usd-profiles-nvidia",
+    "usd-profiles",
 ]
 
 [build-system]

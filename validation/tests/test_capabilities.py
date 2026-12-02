@@ -3,7 +3,7 @@
 #
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     CapabilityRegistry,
     add_registry_capability_callback,
@@ -14,8 +14,9 @@ from usd_validation_nvidia import (
     unregister_capability,
     unregister_requirements,
 )
-from usd_validation_nvidia.capabilities import Capability as CapabilityDTO
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import Capability as CapabilityDTO
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import RequirementRef
 
 
 class CapabilitiesRegistryTest(unittest.TestCase):
@@ -56,6 +57,24 @@ class CapabilitiesRegistryTest(unittest.TestCase):
         self.registry.add(self.capability)
 
         self.assertIn(self.capability, self.registry.latest_capabilities)
+
+    def test_get_fail_on_warning(self):
+        requirement = RequirementDTO(code="CAPABILITY.WARNING.REQ", version="1.0.0")
+        reference = RequirementRef(requirement.code, requirement.version)
+        empty_capability = CapabilityDTO(id="empty", version="1.0.0", path="")
+        capability = CapabilityDTO(
+            id="warning",
+            version="1.0.0",
+            path="",
+            requirements=[requirement],
+            fail_on_warning=[reference],
+        )
+
+        self.assertEqual(self.registry.get_fail_on_warning(empty_capability), [])
+        self.assertEqual(self.registry.get_fail_on_warning(capability), [reference])
+        register_requirements(requirement)(None)
+        self.addCleanup(unregister_requirements, requirement)
+        self.assertIs(self.registry.get_fail_on_warning(capability)[0], requirement)
 
     def test_singleton(self):
         registry1 = CapabilityRegistry()

@@ -1,0 +1,4 @@
+id = "descriptor"
+version = "1.0.0"
+requirements = ["VG.001@1.0.0", "VG.002@1.0.0"]
+fail_on_warning = ["VG.002"]

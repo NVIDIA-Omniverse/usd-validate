@@ -4,7 +4,7 @@
 import unittest
 from pathlib import Path
 
-from usd_validation_nvidia import __version__, get_version
+from usd_validate import __version__, get_version
 
 
 class TestVersion(unittest.TestCase):

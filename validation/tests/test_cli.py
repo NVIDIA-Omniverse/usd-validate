@@ -13,13 +13,11 @@ from contextlib import redirect_stderr, redirect_stdout
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from unittest import mock, skipIf
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import get_url
 from pxr import Ar
-from usd_validation_nvidia import (
-    ByteAlignmentChecker,
+from usd_validate import (
     CategoryRuleRegistry,
-    CompressionChecker,
     IssueGroupsBy,
     IssuePredicates,
     ProfileRegistry,
@@ -32,8 +30,8 @@ from usd_validation_nvidia import (
     register_profile,
     unregister_profile,
 )
-from usd_validation_nvidia.capabilities import Capability, Profile
-from usd_validation_nvidia.cli._safe import cli_main as safe_cli_main
+from usd_validate.capabilities import Capability, Profile
+from usd_validate.cli._safe import cli_main as safe_cli_main
 
 
 class DummyChecker:
@@ -41,7 +39,6 @@ class DummyChecker:
 
 
 class ValidationParserTest(unittest.TestCase):
-
     def test_help(self):
         parser = create_validation_parser()
         f = io.StringIO()
@@ -463,6 +460,16 @@ class ValidationParserTest(unittest.TestCase):
         args = parser.parse_args(["--parameter", "tolerance=0.001", "asset.usda"])
         self.assertEqual(args.parameter, [("tolerance", 0.001)])
 
+    def test_float_tuple_parameter(self):
+        parser = create_validation_parser()
+        args = parser.parse_args(["--parameter", "direction=(0.0,0.0,-1.0)", "asset.usda"])
+        self.assertEqual(args.parameter, [("direction", (0.0, 0.0, -1.0))])
+
+    def test_parameter_with_bracketed_string(self):
+        parser = create_validation_parser()
+        args = parser.parse_args(["--parameter", "mode=[strict]", "asset.usda"])
+        self.assertEqual(args.parameter, [("mode", "[strict]")])
+
     def test_multiple_parameters(self):
         parser = create_validation_parser()
         args = parser.parse_args(["--parameter", "tolerance=0.001", "--parameter", "max_iterations=100", "asset.usda"])
@@ -495,7 +502,6 @@ class ValidationParserTest(unittest.TestCase):
 
 
 class ValidationArgsTest(unittest.TestCase):
-
     def test_getters(self):
         parser = create_validation_parser()
         args = parser.parse_args(
@@ -545,24 +551,6 @@ class ValidationArgsTest(unittest.TestCase):
         self.assertEqual(args.asset, "asset.usda")
         self.assertEqual(args.variants, True)
         self.assertEqual(args.fix, False)
-
-    @skipIf(UsdzPackageValidator.is_implemented(), "Test ByteAlignment and CompressionChecker.")
-    def test_category_byte_alignment_and_compression_checker(self):
-        parser = create_validation_parser()
-        args = parser.parse_args(["--category", "Basic", "asset.usda"])
-        args = ValidationArgsExec(args)
-        self.assertIn(ByteAlignmentChecker, args.enabled_category_rules)
-        self.assertIn(CompressionChecker, args.enabled_category_rules)
-        self.assertNotIn(UsdzPackageValidator, args.enabled_category_rules)
-
-    @skipIf(not UsdzPackageValidator.is_implemented(), "Test UsdzPackageValidator.")
-    def test_category_usdz_package_validator(self):
-        parser = create_validation_parser()
-        args = parser.parse_args(["--category", "Basic", "asset.usda"])
-        args = ValidationArgsExec(args)
-        self.assertNotIn(ByteAlignmentChecker, args.enabled_category_rules)
-        self.assertNotIn(CompressionChecker, args.enabled_category_rules)
-        self.assertIn(UsdzPackageValidator, args.enabled_category_rules)
 
     def test_create_engine_init_rules(self):
         parser = create_validation_parser()
@@ -744,10 +732,10 @@ class ValidationArgsTest(unittest.TestCase):
             with (
                 redirect_stdout(io.StringIO()),
                 mock.patch(
-                    "usd_validation_nvidia.cli._validation.export_csv_file",
+                    "usd_validate.cli._validation.export_csv_file",
                     side_effect=OSError(13, "blocked"),
                 ),
-                self.assertLogs("usd_validation_nvidia.cli._validation", level="ERROR"),
+                self.assertLogs("usd_validate.cli._validation", level="ERROR"),
             ):
                 parser = create_validation_parser()
                 args = ValidationArgsExec(
@@ -827,7 +815,7 @@ class ValidationArgsTest(unittest.TestCase):
 
     def test_cli(self):
         result = subprocess.run(
-            [sys.executable, "-m", "usd_validation_nvidia", "--help"],
+            [sys.executable, "-m", "usd_validate", "--help"],
             capture_output=True,
             text=True,
             timeout=30,
@@ -837,7 +825,7 @@ class ValidationArgsTest(unittest.TestCase):
 
         self.assertEqual(retcode, 0)
         self.assertIn("usage:", stdout.lower())
-        self.assertIn("https://nvidia-omniverse.github.io/usd-validation-nvidia/", stdout)
+        self.assertIn("https://nvidia-omniverse.github.io/usd-validate/", stdout)
         self.assertIn("--rule", stdout)
         self.assertIn("--fix", stdout)
         self.assertIn("--predicate", stdout)
@@ -853,7 +841,7 @@ class ValidationArgsTest(unittest.TestCase):
 
     def test_cli_version_ok(self):
         result = subprocess.run(
-            [sys.executable, "-m", "usd_validation_nvidia", "--version"],
+            [sys.executable, "-m", "usd_validate", "--version"],
             capture_output=True,
             text=True,
             timeout=30,
@@ -885,7 +873,7 @@ sys.meta_path.insert(0, BlockPxr())
             )
 
     def test_module_cli_version_without_usd_ok(self):
-        result = self._run_without_pxr([sys.executable, "-m", "usd_validation_nvidia", "--version"])
+        result = self._run_without_pxr([sys.executable, "-m", "usd_validate", "--version"])
 
         output = result.stdout + result.stderr
         self.assertEqual(result.returncode, 0)
@@ -896,10 +884,10 @@ sys.meta_path.insert(0, BlockPxr())
     def test_safe_cli_usd_distribution_conflict_ok(self):
         with (
             mock.patch(
-                "usd_validation_nvidia.cli._safe.is_usd_distribution_conflict",
+                "usd_validate.cli._safe.is_usd_distribution_conflict",
                 return_value=True,
             ),
-            mock.patch("usd_validation_nvidia.cli._safe.is_usd_available") as is_usd_available,
+            mock.patch("usd_validate.cli._safe.is_usd_available") as is_usd_available,
             redirect_stderr(io.StringIO()) as stderr,
         ):
             with self.assertRaises(SystemExit) as cm:
@@ -928,7 +916,7 @@ importlib.metadata.distribution = distribution
                 [
                     sys.executable,
                     "-c",
-                    "from usd_validation_nvidia import ValidationArgsExec",
+                    "from usd_validate import ValidationArgsExec",
                 ],
                 capture_output=True,
                 env={**os.environ, "PYTHONPATH": tmp + os.pathsep + os.environ.get("PYTHONPATH", "")},
@@ -947,7 +935,7 @@ importlib.metadata.distribution = distribution
             tmp_path = pathlib.Path(tmp) / "malformed.usda"
             tmp_path.write_text("This is not valid USD syntax!")
             result = subprocess.run(
-                [sys.executable, "-m", "usd_validation_nvidia", str(tmp_path)],
+                [sys.executable, "-m", "usd_validate", str(tmp_path)],
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -962,7 +950,7 @@ importlib.metadata.distribution = distribution
         with TemporaryDirectory() as tmp:
             tmp_path = pathlib.Path(tmp) / "missing.usda"
             result = subprocess.run(
-                [sys.executable, "-m", "usd_validation_nvidia", "--exit-zero", str(tmp_path)],
+                [sys.executable, "-m", "usd_validate", "--exit-zero", str(tmp_path)],
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -972,30 +960,6 @@ importlib.metadata.distribution = distribution
             self.assertEqual(result.returncode, 1)
             self.assertNotIn("See traceback for details", output)
             self.assertNotIn("Traceback", output)
-
-    def test_omni_asset_validator_cli(self):
-        result = subprocess.run(
-            [sys.executable, "-m", "omni.asset_validator", "--help"],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        retcode = result.returncode
-        stdout = result.stdout
-
-        self.assertEqual(retcode, 0)
-        self.assertIn("usage:", stdout.lower())
-        self.assertIn("--rule", stdout)
-        self.assertIn("--fix", stdout)
-        self.assertIn("--predicate", stdout)
-        self.assertIn("--verbose", stdout)
-        self.assertIn("--variants", stdout)
-        self.assertIn("--instance-prototypes", stdout)
-        self.assertIn("--process", stdout)
-        self.assertIn("--requirement", stdout)
-        self.assertIn("--capability", stdout)
-        self.assertIn("--feature", stdout)
-        self.assertIn("--profile", stdout)
 
     def test_cli_resolver_context(self):
         url = get_url("materialInScope.usda")

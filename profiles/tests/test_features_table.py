@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia.model import Compatibility, Tag
+from usd_profiles.model import Compatibilities, Tags
 
 
 class TestFeaturesTableDirective(unittest.TestCase):
@@ -24,7 +24,7 @@ class TestFeaturesTableDirective(unittest.TestCase):
         with open(os.path.join(self.src_dir, "conf.py"), "w") as f:
             f.write("extensions = [" + os.linesep)
             f.write("    'myst_parser'," + os.linesep)
-            f.write("    'usd_profiles_nvidia.sphinx.ext'," + os.linesep)
+            f.write("    'usd_profiles.sphinx.ext'," + os.linesep)
             f.write("]" + os.linesep)
             f.write("myst_enable_extensions = ['colon_fence']" + os.linesep)
 
@@ -60,10 +60,10 @@ class TestFeaturesTableDirective(unittest.TestCase):
             html = f.read()
 
         # Check requirement from hierarchy-has-root.md is rendered in the features table
-        self.assertIn(Tag.ESSENTIAL.emoji, html)
-        self.assertIn(Compatibility.OPENUSD.title, html)
+        self.assertIn(Tags.ESSENTIAL.emoji, html)
+        self.assertIn(Compatibilities.OPENUSD.title, html)
         self.assertIn("Prim hierarchy must have a single root prim", html)
         self.assertIn(
-            "https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/requirements.html#hi-001",
+            "https://nvidia-omniverse.github.io/usd-validate/validation/docs/requirements.html#hi-001",
             html,
         )

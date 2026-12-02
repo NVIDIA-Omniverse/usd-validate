@@ -5,8 +5,8 @@
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia.api import ExampleResult, ExampleSnippetLanguage
-from usd_profiles_nvidia.markdown import RequirementsParser
+from usd_profiles.api import ExampleResult, ExampleSnippetLanguage
+from usd_profiles.markdown import RequirementsParser
 
 
 class TestExamplesParser(unittest.TestCase):

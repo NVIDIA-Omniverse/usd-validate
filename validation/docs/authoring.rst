@@ -1,15 +1,15 @@
 Authoring rules
 ###############
 
-``usd-validation-nvidia`` is rule-based: each check is a class that inspects a
+``usd-validate`` is rule-based: each check is a class that inspects a
 ``Usd.Stage`` (or its layers, prims, or package contents) and reports
-:py:class:`~usd_validation_nvidia.Issue` objects. This page shows how to write, register,
+:py:class:`~usd_validate.Issue` objects. This page shows how to write, register,
 and distribute your own rules.
 
 The rule interface
 ==================
 
-A rule subclasses :py:class:`~usd_validation_nvidia.BaseRule` and overrides one or
+A rule subclasses :py:class:`~usd_validate.BaseRule` and overrides one or
 more ``Check*`` callbacks. The engine invokes them as it walks an asset, so a rule only
 implements the callbacks it needs:
 
@@ -44,25 +44,29 @@ subclass ``BaseRule``.
 Report findings from inside a callback with the helper methods, in increasing severity:
 
 - ``self._AddInfo(message, ...)`` - informational only.
-- ``self._AddWarning(message, ...)`` - a non-blocking concern.
+- ``self._AddWarning(message, ...)`` - a non-blocking concern, unless the requirement is listed in
+  ``fail_on_warning``.
 - ``self._AddFailedCheck(message, ...)`` - a normative failure.
 - ``self._AddError(message, ...)`` - the rule itself could not run.
 
 Each accepts an ``at=`` location (a prim, property, layer, or other
-:py:class:`~usd_validation_nvidia.Identifier`), an optional ``code``, and an optional
+:py:class:`~usd_validate.Identifier`), an optional ``code``, and an optional
 ``requirement``. ``_AddFailedCheck``, ``_AddError``, and ``_AddWarning`` also take one or
 more ``suggestion``\ s used for auto-fixing (see below); ``_AddInfo`` does not.
+
+When the rule has exactly one registered requirement, the helpers attach it automatically if
+``requirement`` is omitted.
 
 Registering a rule
 ==================
 
-Decorate the class with :py:func:`~usd_validation_nvidia.register_rule` and a category
+Decorate the class with :py:func:`~usd_validate.register_rule` and a category
 name. Registered rules become part of every default ``ValidationEngine``:
 
 .. code-block:: python
 
     from pxr import UsdGeom
-    from usd_validation_nvidia import BaseRule, register_rule
+    from usd_validate import BaseRule, register_rule
 
 
     @register_rule("MyStudio")
@@ -83,7 +87,7 @@ rules:
 
 .. code-block:: python
 
-    from usd_validation_nvidia import ValidationEngine
+    from usd_validate import ValidationEngine
 
     engine = ValidationEngine()
     results = engine.validate("asset.usda")
@@ -101,7 +105,7 @@ Validation can also work asynchronously, to avoid blocking the calling thread:
 .. code-block:: python
 
     import asyncio
-    from usd_validation_nvidia import ValidationEngine
+    from usd_validate import ValidationEngine
 
     async def run_validation():
         engine = ValidationEngine()
@@ -111,13 +115,13 @@ Validation can also work asynchronously, to avoid blocking the calling thread:
 
 ``validate_async`` also recursively validates folder/container URIs, which the blocking
 ``validate()`` method does not support. For per-asset and progress callbacks while a folder is
-being validated, use :py:meth:`~usd_validation_nvidia.ValidationEngine.validate_with_callbacks`,
+being validated, use :py:meth:`~usd_validate.ValidationEngine.validate_with_callbacks`,
 which returns an ``asyncio.Task``:
 
 .. code-block:: python
 
     import asyncio
-    from usd_validation_nvidia import AssetProgress, Results, ValidationEngine
+    from usd_validate import AssetProgress, Results, ValidationEngine
 
     async def run_validation():
         engine = ValidationEngine()
@@ -146,7 +150,7 @@ async lookup from inside the callback itself:
     import asyncio
 
     from pxr import UsdGeom
-    from usd_validation_nvidia import BaseRule, register_rule
+    from usd_validate import BaseRule, register_rule
 
 
     @register_rule("MyStudio")
@@ -171,13 +175,13 @@ this rule: it works under the blocking ``engine.validate("asset.usda")`` just as
 Providing an auto-fix
 =====================
 
-Attach a :py:class:`~usd_validation_nvidia.Suggestion` to an issue to make it fixable.
-:py:class:`~usd_validation_nvidia.IssueFixer` applies the suggestion to the stage and
+Attach a :py:class:`~usd_validate.Suggestion` to an issue to make it fixable.
+:py:class:`~usd_validate.IssueFixer` applies the suggestion to the stage and
 writes the result back:
 
 .. code-block:: python
 
-    from usd_validation_nvidia import IssueFixer
+    from usd_validate import IssueFixer
 
     fixer = IssueFixer("asset.usda")
     fixer.fix(results.issues())
@@ -188,14 +192,24 @@ See :doc:`api` for the ``Suggestion``, ``IssueFixer``, and ``Issue`` signatures.
 Wrapping a native USD validator
 ===============================
 
-OpenUSD ships its own ``UsdValidation`` validators. Rather than reimplement one, subclass
-:py:class:`~usd_validation_nvidia.UsdValidatorAdapter` and name the validator to expose it
-as a rule:
+OpenUSD ships its own ``UsdValidation`` validators. To expose one as a rule, subclass
+:py:class:`~usd_validate.UsdValidatorAdapter` and provide its name:
 
 .. code-block:: python
 
-    from usd_validation_nvidia import register_rule, UsdValidatorAdapter
+    from usd_validate import register_rule, UsdValidatorAdapter
 
+
+    @register_rule("Basic")
+    class UsdzPackageValidator(UsdValidatorAdapter):
+        @classmethod
+        def validator_name(cls):
+            return "usdUtilsValidators:UsdzPackageValidator"
+
+If that validator may be unavailable and there is no fallback, you can skip registration
+statically when it is absent:
+
+.. code-block:: python
 
     @register_rule("Basic", skip="usdUtilsValidators:UsdzPackageValidator" not in UsdValidatorAdapter)
     class UsdzPackageValidator(UsdValidatorAdapter):
@@ -203,16 +217,150 @@ as a rule:
         def validator_name(cls):
             return "usdUtilsValidators:UsdzPackageValidator"
 
+This evaluates the condition when the module is imported, so use it only when
+the required plugins and dependencies are already available.
+
+Alternatively, skip execution at runtime with a callable condition, allowing plugins
+to register their validators first. The rule remains registered and produces an
+informational issue when skipped. Omit ``reason`` to skip silently:
+
+.. code-block:: python
+
+    from usd_validate import skip_unless
+
+
+    @register_rule("Basic")
+    @skip_unless(
+        lambda: UsdzPackageValidator.is_implemented(),
+        reason="Native USDZ package validator is unavailable",
+    )
+    class UsdzPackageValidator(UsdValidatorAdapter):
+        @classmethod
+        def validator_name(cls):
+            return "usdUtilsValidators:UsdzPackageValidator"
+
+For a Python prim validator, set ``task`` to the same function passed to
+``UsdValidation.ValidationRegistry.RegisterPrimValidator`` on releases that support registration:
+
+.. code-block:: python
+
+    @register_rule("Basic")
+    class MyPrimValidator(UsdValidatorAdapter):
+        task = my_function
+
+        @classmethod
+        def validator_name(cls):
+            return "myValidators:MyPrimValidator"
+
+When registered, the adapter uses the ``UsdValidation`` validator. On older releases that cannot register Python
+validators, it calls ``my_function(prim, time_range)`` directly with a full validation time range and converts its errors
+to issues. Keep this rule enabled so the task can run on those releases.
+
+Fixing wrapped validator errors
+-------------------------------
+
+If a native validator already provides fixers, the adapter exposes them as suggestions automatically. For example,
+``MaterialBindingApiAppliedValidator`` provides a fixer that applies the missing ``MaterialBindingAPI``:
+
+.. code-block:: python
+
+    from usd_validate import register_rule, UsdValidatorAdapter
+
+
+    @register_rule("Material")
+    class MaterialBindingApiAppliedValidator(UsdValidatorAdapter):
+        @classmethod
+        def validator_name(cls):
+            return "usdShadeValidators:MaterialBindingApiAppliedValidator"
+
+No Python fixer declaration is needed in this case. Each suggestion uses the native fixer's description. ``IssueFixer`` and
+``usd-validate --fix`` apply the default suggestion in the selected edit target, checking ``CanApplyFix`` before
+calling ``ApplyFix``. Native fixer support requires an OpenUSD release exposing ``GetFixersByErrorName()``.
+
+For Python fixes that work on older OpenUSD releases and with ``task``, declare ``fixers`` on the adapter:
+
+.. code-block:: python
+
+    from usd_validate import register_rule, UsdValidatorAdapter, ValidatorFixer
+    from my_plugin.checks import can_round_up_size, check_even_size, round_up_size
+
+
+    @register_rule("Basic")
+    class EvenSizeValidator(UsdValidatorAdapter):
+        task = check_even_size
+        fixers = (
+            ValidatorFixer(
+                name="RoundUpToEven",
+                description="Round size up to the next even number.",
+                fix=round_up_size,
+                error_name="OddSize",
+                can_apply=can_round_up_size,
+            ),
+        )
+
+        @classmethod
+        def validator_name(cls):
+            return "myValidators:EvenSize"
+
+``fixers`` accepts a sequence of objects matching :py:class:`~usd_validate.ValidatorFixerProtocol`.
+Use :py:class:`~usd_validate.ValidatorFixer` or custom records with the same readable attributes,
+such as frozen dataclasses or ``NamedTuple`` instances; no inheritance or import of ``usd_validate`` is required
+where custom records are declared. Set ``can_apply`` to ``None`` when no check is needed.
+
+Declarations whose ``error_name`` is empty or matches ``error.GetName()`` become suggestions, using their own ``description``.
+An empty ``error_name`` allows a fixer to handle any error from the validator.
+The optional ``can_apply`` callback checks applicability immediately before applying a fix in the selected edit target.
+Both callbacks receive ``(error, edit_target, time_code)``;
+``fix`` returns ``True`` on success, and ``can_apply`` returns whether the fix applies. The adapter uses
+``Usd.TimeCode.Default()``.
+
+Suggestions are filtered by error name without checking the current edit target, so they remain available if a different
+target is selected later. The ``can_apply`` callback should inspect the error without modifying the asset.
+
+On OpenUSD 26.11 and newer, register the same functions with ``UsdValidation``. Assuming ``check_even_size`` returns
+an ``OddSize`` error:
+
+.. code-block:: python
+
+    from pxr import UsdValidation
+
+
+    native_fixer = UsdValidation.ValidationFixer(
+        name="RoundUpToEven",
+        description=round_up_size.__doc__,
+        fixerImplFn=round_up_size,
+        canApplyFn=lambda error, edit_target, time_code: error.GetName() == "OddSize",
+        errorName="OddSize",
+    )
+    UsdValidation.ValidationRegistry().RegisterPrimValidator(
+        UsdValidation.ValidatorMetadata(
+            name=EvenSizeValidator.validator_name(),
+            doc="Size must be even.",
+        ),
+        check_even_size,
+        fixers=[native_fixer],
+    )
+
+Keep ``task`` and ``fixers`` on the adapter to support older releases. Native fixers take precedence, so the fix is offered
+only once.
+
+A rejected fix, a false return value, or an exception is reported as a failed fix. Native ``ApplyFix`` saves its target
+layer on success, so those changes may already be on disk before ``IssueFixer.save()`` is called.
+
+Override ``_get_suggestions(self, error)`` to return custom suggestions or extend the native
+suggestions with ``yield from super()._get_suggestions(error)``. Suggestions are attached while converting errors,
+so subclasses do not need to rewrite ``GetIssues()``.
+
 Running a callback in a process pool
 ====================================
 
 By default every rule callback runs in the calling process. Decorate a callback with
-:py:func:`~usd_validation_nvidia.multiprocess_safe` to declare it eligible for the
+:py:func:`~usd_validate.multiprocess_safe` to declare it eligible for the
 process pool that ``--process COUNT`` enables:
 
 .. code-block:: python
 
-    from usd_validation_nvidia import BaseRule, multiprocess_safe, register_rule
+    from usd_validate import BaseRule, multiprocess_safe, register_rule
 
 
     @register_rule("Basic")
@@ -241,34 +389,34 @@ Distributing rules as a plugin
 ==============================
 
 Rules register when their module is imported. To ship rules in your own package so they
-load automatically, expose a plugin through the ``usd_validation_nvidia`` entry-point group;
+load automatically, expose a plugin through the ``usd_validate`` entry-point group;
 the plugin manager discovers it at startup:
 
 .. code-block:: toml
 
     # pyproject.toml of your rule package
-    [project.entry-points."usd_validation_nvidia"]
+    [project.entry-points."usd_validate"]
     my_studio_rules = "my_studio_rules:Plugin"
 
-The referenced object implements :py:class:`~usd_validation_nvidia.PluginProtocol`: an
+The referenced object implements :py:class:`~usd_validate.PluginProtocol`: an
 ``on_startup()`` hook, where you import or register your rule modules, and an
-``on_shutdown()`` hook. :py:class:`~usd_validation_nvidia.DefaultPlugin` is the built-in
+``on_shutdown()`` hook. :py:class:`~usd_validate.DefaultPlugin` is the built-in
 reference implementation. The legacy ``omni.asset_validator`` group is also scanned for
-backward compatibility, but new plugins should use ``usd_validation_nvidia``.
+backward compatibility, but new plugins should use ``usd_validate``.
 
 Loading authored specs and loose rules
 ======================================
 
 For applications that load authored profile/specification content at runtime, use
-``usd_profiles_nvidia.SpecificationsLoader`` to parse the content and
-:py:func:`~usd_validation_nvidia.register_content` to register its requirement
+``usd_profiles.SpecificationsLoader`` to parse the content and
+:py:func:`~usd_validate.register_content` to register its requirement
 definitions, capabilities, features, and profiles. Loose Python validator modules have a
-separate lifecycle token from :py:func:`~usd_validation_nvidia.register_validation_modules`:
+separate lifecycle token from :py:func:`~usd_validate.register_validation_modules`:
 
 .. code-block:: python
 
-    from usd_profiles_nvidia import SpecificationsLoader
-    from usd_validation_nvidia import (
+    from usd_profiles import SpecificationsLoader
+    from usd_validate import (
         register_content,
         register_validation_modules,
         unregister_content,

@@ -1,5 +1,10 @@
+[tool.uv.sources]
+usd-profiles = {workspace = true}
+
 [tool.uv.workspace]
 members = [
     "profiles",
     "validation",
+    "legacy/usd-profiles-nvidia",
+    "legacy/usd-validation-nvidia",
 ]

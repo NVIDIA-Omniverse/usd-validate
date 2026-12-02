@@ -5,12 +5,11 @@
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia.markdown import RequirementsParser
-from usd_profiles_nvidia.model import Compatibility, Tag
+from usd_profiles.markdown import RequirementsParser
+from usd_profiles.model import Compatibilities, Tags
 
 
 class TestRequirementsParser(unittest.TestCase):
-
     def test_parse_ok(self):
         base_dir = Path(__file__).parent / "resources" / "simple-spec" / "capabilities" / "geometry"
         parser = RequirementsParser(root_dir=str(base_dir), paths=[str(base_dir / "requirements")])
@@ -23,9 +22,9 @@ class TestRequirementsParser(unittest.TestCase):
         self.assertEqual(req.version, "1.0.0")
         self.assertEqual(req.display_name, "usdgeom-mesh-count")
         self.assertEqual(req.message, "Use appropriate mesh count for scene.")
-        self.assertEqual(req.compatibility, Compatibility.RTX.display_name)
+        self.assertEqual(req.compatibility, Compatibilities.RTX.display_name)
         self.assertEqual(req.validator, "{oav-validator-latest-link}`vg-rtx-002`")
-        self.assertEqual(req.tags, (Tag.PERFORMANCE.display_name,))
+        self.assertEqual(req.tags, (Tags.PERFORMANCE.display_name,))
         self.assertIsInstance(req.parameters, tuple)
         self.assertEqual(len(req.parameters), 0)
 
@@ -41,7 +40,7 @@ class TestRequirementsParser(unittest.TestCase):
         self.assertEqual(req.version, "1.0.0")
         self.assertEqual(req.display_name, "usdgeom-param-test")
         self.assertIsInstance(req.parameters, tuple)
-        self.assertEqual(len(req.parameters), 3)
+        self.assertEqual(len(req.parameters), 4)
 
         params = {p.display_name: p for p in req.parameters}
 
@@ -54,6 +53,9 @@ class TestRequirementsParser(unittest.TestCase):
 
         self.assertEqual(params["ENABLED"].type, "bool")
         self.assertEqual(params["ENABLED"].assigned_value, False)
+
+        self.assertEqual(params["GRAVITY_DIRECTION"].type, "tuple[float, ...]")
+        self.assertEqual(params["GRAVITY_DIRECTION"].assigned_value, (0.0, 0.0, -1.0))
 
         # Test requirement with single enum value (VG.RTX.004)
         req = next((r for r in requirements if r.code == "VG.RTX.004"), None)
@@ -68,7 +70,7 @@ class TestRequirementsParser(unittest.TestCase):
         base_dir = Path(__file__).parent / "resources" / "invalid-specs"
         parser = RequirementsParser(root_dir=str(base_dir), paths=[str(base_dir / "requirements")])
 
-        with self.assertLogs("usd_profiles_nvidia.markdown._requirements", level="WARNING") as cm:
+        with self.assertLogs("usd_profiles.markdown._requirements", level="WARNING") as cm:
             parser.parse()
         self.assertRegex(cm.output[0], r"Assigned value.*'D'.*not within declared enum values")
 
@@ -76,6 +78,6 @@ class TestRequirementsParser(unittest.TestCase):
         base_dir = Path(__file__).parent / "resources" / "multi-table-spec"
         parser = RequirementsParser(root_dir=str(base_dir), paths=[str(base_dir / "requirements")])
 
-        with self.assertLogs("usd_profiles_nvidia.markdown._requirements", level="WARNING") as cm:
+        with self.assertLogs("usd_profiles.markdown._requirements", level="WARNING") as cm:
             parser.parse()
         self.assertRegex(cm.output[0], r"Multiple parameter tables.*Expected 1 table, found 2")

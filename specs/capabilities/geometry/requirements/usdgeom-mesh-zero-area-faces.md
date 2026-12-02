@@ -23,6 +23,16 @@ Faces where all vertices are co-linear or coincident waste memory and can cause 
 
 ## Examples
 
+### Valid: Zero-area check skips a mesh without topology
+
+```usd
+#usda 1.0
+
+def Mesh "Empty"
+{
+}
+```
+
 ### Invalid: Zero area faces
 
 ```usd
@@ -56,6 +66,19 @@ def Mesh "CleanMesh" {
         (1,1,0),
         (0,1,0)
     ]
+}
+```
+
+### Invalid: Face with distinct collinear points
+
+```usd
+#usda 1.0
+
+def Mesh "CollinearFace"
+{
+    int[] faceVertexCounts = [4]
+    int[] faceVertexIndices = [0, 1, 2, 3]
+    point3f[] points = [(1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0)]
 }
 ```
 

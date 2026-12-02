@@ -3,12 +3,13 @@
 #
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia import LoadedSpecifications, SpecificationsLoader
-from usd_profiles_nvidia.api import (
+from usd_profiles import LoadedSpecifications, SpecificationsLoader
+from usd_profiles.api import (
     Capability,
     CapabilityProtocol,
     Feature,
@@ -20,11 +21,24 @@ from usd_profiles_nvidia.api import (
     Requirement,
     RequirementRef,
 )
-from usd_profiles_nvidia.descriptors import DescriptorError, DescriptorKind
-from usd_profiles_nvidia.parsers import SpecificationsParser
+from usd_profiles.descriptors import DescriptorError, DescriptorKind
+from usd_profiles.parsers import SpecificationsParser
 
 
 class TestSpecificationsLoader(unittest.TestCase):
+    def test_external_profiles_root_with_docs_root(self):
+        docs = Path(__file__).parent / "resources" / "simple-spec"
+        with tempfile.TemporaryDirectory() as directory:
+            external = Path(directory)
+            shutil.copytree(docs / "profiles", external / "profiles")
+
+            loaded = SpecificationsLoader(
+                root_dir=docs,
+                profiles_root=external / "profiles",
+            ).load()
+
+        self.assertEqual(loaded.profiles[0].path, "descriptor_profile.json")
+
     def test_root_dir_loads_json_profile_descriptor(self):
         root_dir = Path(__file__).parent / "resources" / "simple-spec"
 
@@ -78,6 +92,18 @@ class TestSpecificationsLoader(unittest.TestCase):
         self.assertEqual(requirement.path, "geometry/requirements/usdgeom-mesh-count")
         self.assertEqual(specifications.features, [])
         self.assertEqual(specifications.profiles, [])
+
+    def test_capability_ids_follow_reverse_domain(self):
+        root_dir = Path(__file__).parent / "resources" / "simple-spec"
+        parsed = SpecificationsParser(root_dir=str(root_dir)).parse()
+        loaded = SpecificationsLoader(root_dir=root_dir, reverse_domain="org.newton-physics").load()
+        trailing_dot = SpecificationsLoader(root_dir=root_dir, reverse_domain="org.newton-physics.").load()
+        unqualified = SpecificationsLoader(root_dir=root_dir).load()
+
+        self.assertEqual(parsed.capabilities[0].id, "geometry")
+        self.assertEqual(loaded.capabilities[0].id, "org.newton-physics.geometry")
+        self.assertEqual(trailing_dot.capabilities[0].id, "org.newton-physics.geometry")
+        self.assertEqual(unqualified.capabilities[0].id, "geometry")
 
     def test_loaded_requirements_preserve_definitions_and_lazy_refs(self):
         requirement = Requirement("LOCAL.001")

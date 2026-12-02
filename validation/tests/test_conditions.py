@@ -3,10 +3,11 @@
 #
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     RulePredicates,
     is_importable,
     should_skip,
+    skip_condition,
     skip_if,
     skip_unless,
 )
@@ -20,7 +21,7 @@ class ConditionsTestCase(unittest.TestCase):
         self.assertIs(is_importable("importlib"), is_importable("importlib"))
 
     def test_is_importable_missing_module(self):
-        self.assertFalse(is_importable("_usd_validation_nvidia_missing_module_for_test")())
+        self.assertFalse(is_importable("_usd_validate_missing_module_for_test")())
 
     def test_rule_predicates_is_importable_existing_module(self):
         self.assertTrue(RulePredicates.IsImportable("importlib")())
@@ -36,7 +37,7 @@ class ConditionsTestCase(unittest.TestCase):
 
     def test_rule_predicates_not_condition(self):
         self.assertFalse(RulePredicates.Not(is_importable("importlib"))())
-        self.assertTrue(RulePredicates.Not(is_importable("_usd_validation_nvidia_missing_module_for_test"))())
+        self.assertTrue(RulePredicates.Not(is_importable("_usd_validate_missing_module_for_test"))())
 
     def test_skip_if_returns_reason_when_condition_is_true(self):
         @skip_if(True, reason="test reason")
@@ -44,6 +45,7 @@ class ConditionsTestCase(unittest.TestCase):
             pass
 
         self.assertEqual(should_skip(SkippedRule), "test reason")
+        self.assertEqual(skip_condition(SkippedRule).reason, "test reason")
 
     def test_skip_if_does_not_skip_when_condition_is_false(self):
         @skip_if(False, reason="test reason")
@@ -52,12 +54,13 @@ class ConditionsTestCase(unittest.TestCase):
 
         self.assertIsNone(should_skip(Rule))
 
-    def test_skip_unless_returns_reason_when_condition_is_false(self):
-        @skip_unless(False, reason="test reason")
+    def test_skip_unless_without_reason(self):
+        @skip_unless(False)
         class SkippedRule:
             pass
 
-        self.assertEqual(should_skip(SkippedRule), "test reason")
+        self.assertTrue(should_skip(SkippedRule))
+        self.assertIsNone(skip_condition(SkippedRule).reason)
 
     def test_should_skip_returns_first_matching_condition_reason(self):
         @skip_if(True, reason="third reason")
@@ -81,6 +84,7 @@ class ConditionsTestCase(unittest.TestCase):
             pass
 
         self.assertIsNone(should_skip(Rule))
+        self.assertIsNone(skip_condition(Rule))
 
     def test_should_skip_catches_predicate_error(self):
         def bad_condition() -> bool:
@@ -90,7 +94,7 @@ class ConditionsTestCase(unittest.TestCase):
         class SkippedRule:
             pass
 
-        with self.assertLogs("usd_validation_nvidia._conditions", level="ERROR"):
+        with self.assertLogs("usd_validate._conditions", level="ERROR"):
             self.assertEqual(
                 should_skip(SkippedRule),
                 "Failed to evaluate rule condition: test predicate error",

@@ -1,6 +1,6 @@
-# usd-validation-nvidia Skills Directory
+# usd-validate Skills Directory
 
-This directory contains structured skill files for AI coding agents working on the usd-validation-nvidia codebase.
+This directory contains structured skill files for AI coding agents working on the usd-validate codebase.
 Each skill is a self-contained reference for a specific validation task, with code snippets from live examples and
 tests where possible.
 

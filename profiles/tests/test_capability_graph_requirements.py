@@ -9,7 +9,7 @@ import os
 import tempfile
 import unittest
 
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Example,
     ExampleResult,
     ExampleSnippet,
@@ -18,7 +18,7 @@ from usd_profiles_nvidia.api import (
     ParameterType,
     Requirement,
 )
-from usd_profiles_nvidia.graph import CapabilityGraph, encode_graph
+from usd_profiles.graph import CapabilityGraph, encode_graph
 
 # Fixtures
 

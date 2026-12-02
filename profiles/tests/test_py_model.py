@@ -5,8 +5,10 @@
 import os
 import unittest
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Capability,
     Example,
     ExampleResult,
@@ -20,19 +22,20 @@ from usd_profiles_nvidia.api import (
     Requirement,
     RequirementRef,
 )
-from usd_profiles_nvidia.codegen._py_model import (
+from usd_profiles.codegen._py_model import (
     PyCapability,
     PyExample,
     PyExampleStore,
     PyFeature,
+    PyLicenseParser,
     PyParameter,
     PyProfile,
     PyRequirement,
     PythonStoreView,
 )
-from usd_profiles_nvidia.model import Specifications
-from usd_profiles_nvidia.parsers import SpecificationsParser
-from usd_profiles_nvidia.store import ExampleStore, SpecificationsStore
+from usd_profiles.model import Specifications
+from usd_profiles.parsers import SpecificationsParser
+from usd_profiles.store import ExampleStore, SpecificationsStore
 
 
 class TestPythonModel(unittest.TestCase):
@@ -113,6 +116,19 @@ class TestPythonModel(unittest.TestCase):
         self.assertEqual(py_capability.enum_id_version, "MATERIALS_V1_0_0")
         self.assertEqual(py_capability.class_name, "Materials")
         self.assertEqual(py_capability.requirements[0].namespaced_id, "com.nvidia.simready.materials.MAT.001")
+
+    def test_capability_warning_policy_without_version_matches_requirement(self):
+        requirement = Requirement(code="GEOMETRY.001", version="1.0.0")
+        capability = Capability(
+            id="geometry",
+            version="1.0.0",
+            path="",
+            requirements=[requirement],
+            fail_on_warning=[RequirementRef("GEOMETRY.001")],
+        )
+        py_capability = PyCapability(capability, namespace="com.example")
+
+        self.assertEqual(py_capability.fail_on_warning, [PyRequirement(requirement, namespace="com.example")])
 
     def test_store_view_adds_python_namespace_without_mutating_models(self):
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "namespace-spec")
@@ -215,3 +231,23 @@ class TestPythonModel(unittest.TestCase):
         self.assertEqual(dependencies[0].namespaced_id, "com.nvidia.simready.base")
         self.assertEqual(dependencies[0].version, "1.0.0")
         self.assertEqual(dependencies[1], FeatureRef("com.nvidia.external.feature", "2.0.0"))
+
+
+class TestPyLicenseParser(unittest.TestCase):
+    def test_no_file_returns_default_header(self):
+        parser = PyLicenseParser()
+        self.assertEqual(parser.parse(), parser.default_header)
+
+    def test_file_with_mit_license(self):
+        header = "# SPDX-License-Identifier: MIT\n"
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "existing.py"
+            source.write_text(header + "\nVALUE = 42\n", encoding="utf-8")
+            self.assertEqual(PyLicenseParser().parse(str(source)), header)
+
+    def test_file_without_spdx_identifier(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "existing.py"
+            source.write_text("# Just a comment\nVALUE = 42\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                PyLicenseParser().parse(str(source))

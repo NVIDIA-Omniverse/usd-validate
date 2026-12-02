@@ -6,7 +6,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import dataclass
 
-from usd_validation_nvidia import (
+from usd_validate import (
     CapabilityRegistry,
     FeatureRegistry,
     ProfileRegistry,
@@ -14,13 +14,13 @@ from usd_validation_nvidia import (
     register_content,
     unregister_content,
 )
-from usd_validation_nvidia.capabilities import Capability as CapabilityDTO
-from usd_validation_nvidia.capabilities import Feature as FeatureDTO
-from usd_validation_nvidia.capabilities import FeatureRef as FeatureRefDTO
-from usd_validation_nvidia.capabilities import Profile as ProfileDTO
-from usd_validation_nvidia.capabilities import ProfileFeature
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
-from usd_validation_nvidia.capabilities import RequirementRef as RequirementRefDTO
+from usd_validate.capabilities import Capability as CapabilityDTO
+from usd_validate.capabilities import Feature as FeatureDTO
+from usd_validate.capabilities import FeatureRef as FeatureRefDTO
+from usd_validate.capabilities import Profile as ProfileDTO
+from usd_validate.capabilities import ProfileFeature
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import RequirementRef as RequirementRefDTO
 
 
 @dataclass(frozen=True)

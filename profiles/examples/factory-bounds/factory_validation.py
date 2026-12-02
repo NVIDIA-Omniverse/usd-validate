@@ -3,7 +3,7 @@
 #
 import factory_asset_profiles
 from pxr import Usd, UsdGeom
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRule,
     ParameterMapping,
     register_features,

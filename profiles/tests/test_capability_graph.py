@@ -2,19 +2,19 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-"""Tests for usd_profiles_nvidia.graph.CapabilityGraph."""
+"""Tests for usd_profiles.graph.CapabilityGraph."""
 
 import json
 import os
 import tempfile
 import unittest
 
-from usd_profiles_nvidia.graph import (
+from usd_profiles.graph import (
     CapabilityGraph,
     CapabilityGraphDeserializer,
     encode_graph,
 )
-from usd_profiles_nvidia.model import CapabilityNode
+from usd_profiles.model import CapabilityNode
 
 # Test fixture
 
@@ -255,7 +255,7 @@ class TestCapabilityGraphMerge(unittest.TestCase):
     def test_merge_conflict_keeps_first(self):
         g1 = CapabilityGraph.load_from_dict({"capabilities": {"a": {"kind": "namespace", "docstring": "first"}}})
         g2 = CapabilityGraph.load_from_dict({"capabilities": {"a": {"kind": "namespace", "docstring": "second"}}})
-        with self.assertLogs("usd_profiles_nvidia.graph._graph", level="WARNING"):
+        with self.assertLogs("usd_profiles.graph._graph", level="WARNING"):
             g1.merge(g2)
         self.assertEqual(g1.get_docstring("a"), "first")
 

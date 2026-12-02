@@ -57,13 +57,35 @@ assigned_value = 0.001
 Parsing exposes the parameters as `Feature.parameters`. The type is declared again in the feature; it is not yet
 checked against the requirement declaration, and the override is not yet applied to the requirement.
 
+## Fail on Warning
+
+The `Fail on warning` section selects requirements whose warnings should fail validation while retaining their warning
+severity:
+
+```markdown
+## Fail on warning
+
+- GEOMETRY.001
+```
+
+Each entry names one of the feature's own requirements. A code uses the version selected in `Requirements`; an explicit
+`code@version` must match it. Dependencies define their own policies. For multi-version features, place the section
+under the relevant `Version` heading. Omitting the section selects no requirements for this policy.
+
+In TOML and JSON descriptors, use a `fail_on_warning` list with the same requirement references:
+
+```toml
+requirements = ["GEOMETRY.001@1.0.0"]
+fail_on_warning = ["GEOMETRY.001"]
+```
+
 ## Configuration Pattern
 
 The feature selects the parameterized requirement; the requirement supplies default values. Runtime callers can then
 override those values:
 
 ```bash
-nvidia_usd_validate \
+usd-validate \
   --feature com.example.factory.factory_bounds \
   --parameter MAX_X_METERS=4.0 \
   --parameter MAX_Y_METERS=3.0 \

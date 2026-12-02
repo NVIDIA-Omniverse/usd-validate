@@ -1,0 +1,47 @@
+#usda 1.0
+
+def "Valid"
+{
+    float atMinimum = 0 (limits = { dictionary hard = { float minimum = 0 } })
+    int atMaximum = 10 (limits = { dictionary hard = { int maximum = 10 } })
+    double noLimits = -1e30
+    float softLimits = 2 (limits = { dictionary soft = { float maximum = 1 } })
+    float conformedFloat = 0.1 (limits = { dictionary hard = { double maximum = 0.1 } })
+    color3f vector = (0, 0.5, 1) (
+        limits = { dictionary hard = { color3f minimum = (0, 0, 0)
+                                       color3f maximum = (1, 1, 1) } }
+    )
+    float[] floatArray = [-1, 2] (limits = { dictionary hard = { float[] minimum = [0] } })
+    string stringValue = "a" (limits = { dictionary hard = { string minimum = "b" } })
+}
+
+def "Invalid"
+{
+    float belowMinimum = -0.5 (limits = { dictionary hard = { float minimum = 0 } })
+    int aboveMaximum = 11 (limits = { dictionary hard = { int maximum = 10 } })
+    double nanValue = nan (
+        limits = { dictionary hard = { double minimum = 0
+                                       double maximum = 1 } }
+    )
+    float conformed = 2 (limits = { dictionary hard = { double maximum = 1 } })
+    color3f vector = (0, 1.5, 1) (
+        limits = { dictionary hard = { color3f minimum = (0, 0, 0)
+                                       color3f maximum = (1, 1, 1) } }
+    )
+}
+
+def "Sampled"
+{
+    float sampled (limits = { dictionary hard = { float maximum = 1 } })
+    float sampled.timeSamples = { 1: 0.5, 2: 1.5, 3: 2.5 }
+}
+
+def Sphere "ValidSphere"
+{
+    double radius = 1 (limits = { dictionary hard = { double minimum = 2 } })
+}
+
+def Sphere "InvalidSphere"
+{
+    double radius = 0.5 (limits = { dictionary hard = { double minimum = 2 } })
+}

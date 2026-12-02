@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Minimal requirement-backed USD Validation NVIDIA plugin example."""
+"""Minimal requirement-backed USD Validate plugin example."""
 
 from example_requirements import Requirements
 from pxr import Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRule,
     register_requirements,
     register_rule,

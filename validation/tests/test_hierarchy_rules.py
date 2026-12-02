@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase
 from pxr import Usd, UsdGeom, UsdLux
-from usd_validation_nvidia import HierarchyHasRootChecker
-from usd_validation_nvidia.tests import IsAFailure
+from usd_validate import HierarchyHasRootChecker
+from usd_validate.tests import IsAFailure
 
 
 class HierarchyHasRootCheckerTest(AsyncioValidationTestCase):

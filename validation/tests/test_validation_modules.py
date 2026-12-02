@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from types import ModuleType
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     CategoryRuleRegistry,
     RegisteredValidationModules,
@@ -14,7 +14,7 @@ from usd_validation_nvidia import (
     register_validation_modules,
     unregister_validation_modules,
 )
-from usd_validation_nvidia.capabilities import RequirementRef
+from usd_validate.capabilities import RequirementRef
 
 from validation.tests.common import get_url
 

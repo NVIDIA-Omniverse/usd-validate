@@ -1,7 +1,7 @@
 # Quick Start
 
-`usd-profiles-nvidia` lets pipeline teams describe a validation contract as authored documentation, generate Python
-objects from that same source, and use those objects with `usd-validation-nvidia`.
+`usd-profiles` lets pipeline teams describe a validation contract as authored documentation, generate Python
+objects from that same source, and use those objects with `usd-validate`.
 
 This guide creates a small profile package for a factory pipeline. The profile validates assets against the built-in
 Minimal Placeable Visual feature and adds one custom requirement: every boundable prim must fit inside a configured
@@ -12,7 +12,7 @@ bounding-box size.
 Install the profile tooling and validation engine:
 
 ```bash
-pip install usd-profiles-nvidia usd-validation-nvidia
+pip install usd-profiles usd-validate
 ```
 
 ## Create a Specs Tree
@@ -64,7 +64,7 @@ requirement:
 ```
 
 Use the fully-qualified `com.nvidia.usd.minimal_placeable_visual@1.0.0` entry in `dependencies` so the generated package
-keeps that reference external. The validation engine resolves it from the built-in `usd-validation-nvidia`
+keeps that reference external. The validation engine resolves it from the built-in `usd-validate`
 registrations.
 
 ## Add a Profile
@@ -82,7 +82,7 @@ The profile only needs to select the customer feature. That feature brings in Mi
 Generate Python objects from the authored specs:
 
 ```bash
-python -m usd_profiles_nvidia.codegen \
+python -m usd_profiles.codegen \
   --docs-root specs \
   --destination-dir generated \
   --package-name factory_asset_profiles \
@@ -93,9 +93,14 @@ The reverse domain qualifies local identifiers. For example, `GEOMETRY.001` beco
 `com.example.factory.GEOMETRY.001`, while `com.nvidia.usd.minimal_placeable_visual` remains an external feature
 reference.
 
+To reuse your package's SPDX header on rendered specification modules, add
+`--header-from yourfile.py`. The source must be readable UTF-8 with a leading SPDX comment block.
+Without this option, headers are unchanged. Copied `_api/*.py` files retain their original attribution;
+JSON and example assets are unaffected.
+
 ## Bind the Requirement to a Rule
 
-Register the generated requirement, feature, and profile from a `usd_validation_nvidia` plugin:
+Register the generated requirement, feature, and profile from a `usd_validate` plugin:
 
 ```{eval-rst}
 .. literalinclude:: ../examples/factory-bounds/factory_validation.py
@@ -105,17 +110,17 @@ Register the generated requirement, feature, and profile from a `usd_validation_
 Add the plugin entry point to your package:
 
 ```toml
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 factory_validation = "factory_validation:Plugin"
 ```
 
 ## Validate Assets
 
-Install the generated profile package and plugin into the same Python environment as `usd-validation-nvidia`, then
+Install the generated profile package and plugin into the same Python environment as `usd-validate`, then
 select the profile:
 
 ```bash
-nvidia_usd_validate \
+usd-validate \
   --profile com.example.factory.Factory-Asset \
   path/to/factory_prop.usda
 ```
@@ -123,7 +128,7 @@ nvidia_usd_validate \
 Override the default bounding-box limits for a specific factory line:
 
 ```bash
-nvidia_usd_validate \
+usd-validate \
   --profile com.example.factory.Factory-Asset \
   --parameter MAX_X_METERS=4.0 \
   --parameter MAX_Y_METERS=3.0 \

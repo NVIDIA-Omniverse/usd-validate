@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+
+from ._dataclasses import (
+    Capability,
+    Compatibility,
+    Example,
+    ExampleResult,
+    ExampleSnippet,
+    ExampleSnippetLanguage,
+    Feature,
+    FeatureRef,
+    Parameter,
+    ParameterType,
+    Profile,
+    ProfileFeature,
+    Requirement,
+    RequirementRef,
+    Tag,
+)
+from ._protocols import (
+    CapabilityProtocol,
+    CompatibilityProtocol,
+    FeatureProtocol,
+    FeatureRefProtocol,
+    ParameterProtocol,
+    ProfileFeatureProtocol,
+    ProfileProtocol,
+    RequirementProtocol,
+    RequirementRefProtocol,
+    TagProtocol,
+)
+
+__all__ = [
+    "Capability",
+    "CapabilityProtocol",
+    "Compatibility",
+    "CompatibilityProtocol",
+    "Example",
+    "ExampleResult",
+    "ExampleSnippet",
+    "ExampleSnippetLanguage",
+    "Feature",
+    "FeatureProtocol",
+    "FeatureRef",
+    "FeatureRefProtocol",
+    "Parameter",
+    "ParameterProtocol",
+    "ParameterType",
+    "Profile",
+    "ProfileFeature",
+    "ProfileFeatureProtocol",
+    "ProfileProtocol",
+    "Requirement",
+    "RequirementProtocol",
+    "RequirementRef",
+    "RequirementRefProtocol",
+    "Tag",
+    "TagProtocol",
+]

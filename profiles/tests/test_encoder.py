@@ -5,7 +5,7 @@
 import json
 import unittest
 
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Capability,
     Example,
     ExampleResult,
@@ -20,17 +20,17 @@ from usd_profiles_nvidia.api import (
     Requirement,
     RequirementRef,
 )
-from usd_profiles_nvidia.graph import CapabilityGraph
-from usd_profiles_nvidia.json import (
+from usd_profiles.graph import CapabilityGraph
+from usd_profiles.json import (
     JsonDeserialize,
     JsonSerialize,
 )
-from usd_profiles_nvidia.model import (
+from usd_profiles.model import (
     BuildCapabilityGraph,
     CapabilityNode,
     IdVersion,
     Metadata,
-    Tag,
+    Tags,
     Version,
 )
 
@@ -52,7 +52,7 @@ class TestJsonSerialization(unittest.TestCase):
             message="A test requirement for unit testing",
             path="capabilities/test-requirement",
             compatibility="high",
-            tags=(Tag.PERFORMANCE.display_name, Tag.CORRECTNESS.display_name),
+            tags=(Tags.PERFORMANCE.display_name, Tags.CORRECTNESS.display_name),
         )
 
         result = json.loads(json.dumps(requirement, cls=JsonSerialize))
@@ -62,7 +62,7 @@ class TestJsonSerialization(unittest.TestCase):
             "version": "1.0.0",
             "name": "Test Requirement",
             "compatibility": "high",
-            "tags": [Tag.PERFORMANCE.display_name, Tag.CORRECTNESS.display_name],
+            "tags": [Tags.PERFORMANCE.display_name, Tags.CORRECTNESS.display_name],
             "validator": None,
             "parameters": [],
             "metadata": {
@@ -219,6 +219,19 @@ class TestJsonSerialization(unittest.TestCase):
 
         self.assertEqual(result, expected)
 
+    def test_serialize_float_tuple_parameter(self):
+        param = Parameter(display_name="DIRECTION", type=ParameterType.FLOAT_TUPLE, assigned_value=(0.0, 0.0, -1.0))
+        result = json.loads(json.dumps(param, cls=JsonSerialize))
+
+        expected = {
+            "display_name": "DIRECTION",
+            "type": "tuple[float, ...]",
+            "assigned_value": [0.0, 0.0, -1.0],
+            "enum_values": None,
+        }
+
+        self.assertEqual(result, expected)
+
     def test_serialize_example(self):
         """Test serialization of Example objects."""
         example = Example(
@@ -279,7 +292,7 @@ class TestJsonSerialization(unittest.TestCase):
                         code="VG.001",
                         display_name="mesh-topology",
                         validator="oav:vg-001",
-                        tags=(Tag.CORRECTNESS.display_name,),
+                        tags=(Tags.CORRECTNESS.display_name,),
                         parameters=(Parameter(display_name="max_faces", type=ParameterType.INT, assigned_value=128),),
                         examples=(
                             Example(
@@ -337,3 +350,23 @@ class TestJsonSerialization(unittest.TestCase):
         self.assertEqual(result["schema"], "usd-profiles/capability-dag")
         self.assertEqual(result["capabilities"]["root"]["kind"], "namespace")
         self.assertEqual(result["capabilities"]["root.geom"]["predecessors"], ["root"])
+
+    def test_fail_on_warning_round_trip(self):
+        requirement = Requirement(code="VG.001", version="1.0.0", compatibility=())
+        reference = RequirementRef("VG.002", "2.0.0")
+        capability = Capability(
+            id="capability",
+            version="1.0.0",
+            path="",
+            requirements=[requirement, reference],
+            fail_on_warning=[requirement, reference],
+        )
+        feature = Feature(id="feature", version="1.0.0", path="", requirements=[reference], fail_on_warning=[reference])
+
+        encoded = json.dumps(capability, cls=JsonSerialize)
+        self.assertEqual(json.loads(encoded)["capability"]["fail_on_warning"], ["VG.001@1.0.0", "VG.002@2.0.0"])
+        decoded = json.loads(encoded, cls=JsonDeserialize)
+        self.assertEqual(decoded.requirements, capability.requirements)
+        self.assertEqual(decoded.fail_on_warning, [RequirementRef("VG.001", "1.0.0"), reference])
+        decoded_feature = json.loads(json.dumps(feature, cls=JsonSerialize), cls=JsonDeserialize)
+        self.assertEqual(decoded_feature.fail_on_warning, [reference])

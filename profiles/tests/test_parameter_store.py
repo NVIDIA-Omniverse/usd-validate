@@ -4,12 +4,12 @@
 
 import unittest
 
-from usd_profiles_nvidia.api import (
+from usd_profiles.api import (
     Parameter,
     ParameterType,
     Requirement,
 )
-from usd_profiles_nvidia.store import ParameterStore
+from usd_profiles.store import ParameterStore
 
 
 class TestParameterStore(unittest.TestCase):

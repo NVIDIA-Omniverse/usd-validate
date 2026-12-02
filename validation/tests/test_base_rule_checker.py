@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 from common import get_url
 from pxr import Sdf, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRule,
     BaseRuleChecker,
     Issue,
@@ -15,7 +15,9 @@ from usd_validation_nvidia import (
     ParameterMapping,
     ParameterType,
     Suggestion,
+    UpAxisZChecker,
 )
+from usd_validate.capabilities import Requirements
 
 
 @dataclass
@@ -154,6 +156,54 @@ class BaseRuleCheckerTestCase(unittest.IsolatedAsyncioTestCase):
             checker.GetIssues(), [Issue(severity=IssueSeverity.WARNING, rule=MyRuleChecker, message=self.message)]
         )
 
+    async def test_add_failed_check_uses_registered_requirement_message(self):
+        # Given
+        checker = UpAxisZChecker()
+
+        # When
+        checker._AddFailedCheck()
+
+        # Then
+        issue = checker.GetIssues()[0]
+        self.assertEqual(issue.requirement, Requirements.UN_006)
+        self.assertEqual(issue.message, Requirements.UN_006.message)
+
+    async def test_add_error_uses_registered_requirement_message(self):
+        # Given
+        checker = UpAxisZChecker()
+
+        # When
+        checker._AddError()
+
+        # Then
+        issue = checker.GetIssues()[0]
+        self.assertEqual(issue.requirement, Requirements.UN_006)
+        self.assertEqual(issue.message, Requirements.UN_006.message)
+
+    async def test_add_warning_uses_registered_requirement_message(self):
+        # Given
+        checker = UpAxisZChecker()
+
+        # When
+        checker._AddWarning()
+
+        # Then
+        issue = checker.GetIssues()[0]
+        self.assertEqual(issue.requirement, Requirements.UN_006)
+        self.assertEqual(issue.message, Requirements.UN_006.message)
+
+    async def test_add_info_uses_registered_requirement_message(self):
+        # Given
+        checker = UpAxisZChecker()
+
+        # When
+        checker._AddInfo()
+
+        # Then
+        issue = checker.GetIssues()[0]
+        self.assertEqual(issue.requirement, Requirements.UN_006)
+        self.assertEqual(issue.message, Requirements.UN_006.message)
+
     async def test_add_issue(self):
         # Given
         checker = MyRuleChecker()
@@ -164,6 +214,30 @@ class BaseRuleCheckerTestCase(unittest.IsolatedAsyncioTestCase):
 
         # Then
         self.assertEqual(checker.GetIssues(), [issue])
+
+    async def test_add_issue_sets_rule(self):
+        # Given
+        checker = MyRuleChecker()
+        issue = Issue(severity=IssueSeverity.INFO, message=self.message)
+
+        # When
+        checker._AddIssue(issue)
+
+        # Then
+        self.assertIs(checker.GetIssues()[0].rule, MyRuleChecker)
+
+    async def test_add_issue_preserves_suggestion(self):
+        # Given
+        checker = MyRuleChecker()
+        suggestion = Suggestion(callable=lambda stage, at: None, message="fix it")
+        issue = Issue(severity=IssueSeverity.INFO, message=self.message, suggestion=suggestion)
+
+        # When
+        checker._AddIssue(issue)
+
+        # Then
+        self.assertIs(checker.GetIssues()[0].suggestion, suggestion)
+        self.assertEqual(checker.GetIssues()[0].suggestions, (suggestion,))
 
     async def test_add_failed_check(self):
         # Given / When

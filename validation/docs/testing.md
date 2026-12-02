@@ -1,6 +1,6 @@
 # Testing
 
-USD Validation NVIDIA comes with two classes to help you test your rules.
+USD Validate comes with two classes to help you test your rules.
 
 - ValidationTestCaseMixin: A mixin for test cases to simplify testing of individual Validation Rules.
 - AsyncioValidationTestCaseMixin: A mixin for asyncio test cases to simplify testing of individual Validation Rules.
@@ -12,7 +12,7 @@ You could mix `ValidationTestCaseMixin` with `TestCase` as follows:
 ```python
 from unittest import TestCase
 
-from usd_validation_nvidia.tests import ValidationTestCaseMixin
+from usd_validate.tests import ValidationTestCaseMixin
 
 
 class ValidationTestCase(TestCase, ValidationTestCaseMixin): ...
@@ -41,7 +41,7 @@ You could mix `AsyncioValidationTestCaseMixin` with `IsolatedAsyncioTestCase` as
 ```python
 from unittest import IsolatedAsyncioTestCase
 
-from usd_validation_nvidia.tests import AsyncioValidationTestCaseMixin
+from usd_validate.tests import AsyncioValidationTestCaseMixin
 
 
 class AsyncioValidationTestCase(IsolatedAsyncioTestCase, AsyncioValidationTestCaseMixin): ...

@@ -1,13 +1,13 @@
 [project]
 name = "usd-validation-validate-references-plugin"
 version = "0.1.0"
-description = "USD Validation NVIDIA requirement and feature reference example"
+description = "USD Validate requirement and feature reference example"
 requires-python = ">=3.10,<3.15"
 dependencies = [
-    "usd-validation-nvidia[usd]>=1.20.0",
+    "usd-validate[usd]>=1.20.0",
 ]
 
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 validate_references_example = "main:Plugin"
 
 [build-system]

@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 from common import get_url
 from pxr import Sdf, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     AnchoredAssetPathsChecker,
     EditTargetId,
     EditTargetIdList,
@@ -20,10 +20,11 @@ from usd_validation_nvidia import (
     LayerId,
     PrimId,
     StageId,
+    StageMetadataChecker,
     Suggestion,
 )
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
-from usd_validation_nvidia.capabilities import Requirements
+from usd_validate.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import RequirementRef, Requirements
 
 
 class MyRuleChecker:
@@ -118,6 +119,14 @@ class IssueTests(unittest.IsolatedAsyncioTestCase):
         # Given / When / Then
         with self.assertRaises(ValueError):
             Issue(message="message", severity=None, rule=MyRuleChecker)
+
+    async def test_issue_inherits_single_requirement(self):
+        issue = Issue(message="message", severity=IssueSeverity.INFO, rule=AnchoredAssetPathsChecker)
+        self.assertEqual(issue.requirement, Requirements.AA_001)
+
+    async def test_issue_does_not_inherit_multiple_requirements(self):
+        issue = Issue(message="ambiguous", severity=IssueSeverity.INFO, rule=StageMetadataChecker)
+        self.assertIsNone(issue.requirement)
 
     async def test_suggestions_from_suggestion(self):
         """Issue(suggestion=s) → suggestions == (s,)"""
@@ -428,6 +437,18 @@ class IssuePredicatesTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             repr(IssuePredicates.MatchesCode(Requirements.AA_001.code)),
             f"IssuePredicates.MatchesCode({Requirements.AA_001.code!r},){{}}",
+        )
+
+    def test_fails_on_warning(self):
+        requirement = RequirementDTO(code="WARNING.REQ", version="1.0.0")
+        other_version = RequirementDTO(code=requirement.code, version="2.0.0")
+        issue = Issue(severity=IssueSeverity.WARNING, message="Finding", requirement=requirement)
+        predicate = IssuePredicates.FailsOnWarning([RequirementRef(requirement.code, requirement.version)])
+
+        self.assertTrue(predicate(issue))
+        self.assertFalse(predicate(Issue(severity=IssueSeverity.FAILURE, message="Failure", requirement=requirement)))
+        self.assertFalse(
+            predicate(Issue(severity=IssueSeverity.WARNING, message="Other version", requirement=other_version))
         )
 
     def test_matches_token(self):

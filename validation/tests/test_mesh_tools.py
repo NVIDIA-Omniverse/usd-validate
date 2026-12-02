@@ -6,7 +6,7 @@ import random
 import unittest
 
 from pxr import Gf, Sdf, Usd, UsdGeom
-from usd_validation_nvidia import (
+from usd_validate import (
     RepeatedValuesSet,
     get_non_unit_normal_length,
     has_finite_normals,
@@ -15,7 +15,7 @@ from usd_validation_nvidia import (
     has_weldable_points,
     remove_unused_values_and_remap_indices,
 )
-from usd_validation_nvidia._mesh_tools import vector_area
+from usd_validate._mesh_tools import vector_area
 
 
 class MeshToolsTest(unittest.TestCase):

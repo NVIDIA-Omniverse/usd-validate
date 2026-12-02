@@ -4,8 +4,8 @@
 
 import unittest
 
-from usd_profiles_nvidia.api import Feature, RequirementRef
-from usd_profiles_nvidia.store import FeatureStore
+from usd_profiles.api import Feature, RequirementRef
+from usd_profiles.store import FeatureStore
 
 
 class TestFeatureStore(unittest.TestCase):

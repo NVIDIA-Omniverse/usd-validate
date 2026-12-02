@@ -4,13 +4,16 @@
 
 import importlib
 import json
+import math
 import os
 import sys
 import unittest
 from contextlib import contextmanager
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usd_profiles_nvidia import PythonGenerator
+from usd_profiles import PythonGenerator
+from usd_profiles.codegen._py_model import PyLicenseParser
 
 
 @contextmanager
@@ -26,10 +29,39 @@ def import_generated_module(root_dir: str, module_name: str):
 
 
 class TestPythonGenerator(unittest.TestCase):
+    def test_codegen_rejects_empty_input(self):
+        with TemporaryDirectory() as docs_root, TemporaryDirectory() as destination_dir:
+            generator = PythonGenerator(
+                docs_root=docs_root,
+                destination_dir=destination_dir,
+                package_name="empty_profiles",
+            )
+            with self.assertRaisesRegex(ValueError, "No capabilities, features, or profiles were loaded"):
+                generator.generate()
+
+            self.assertFalse(Path(destination_dir, "empty_profiles", "__init__.py").exists())
+
+    def test_codegen_preserves_output_when_empty_input(self):
+        with TemporaryDirectory() as docs_root, TemporaryDirectory() as destination_dir:
+            output_dir = Path(destination_dir, "existing_profiles")
+            output_dir.mkdir()
+            package_file = output_dir / "__init__.py"
+            package_file.write_text("# existing package\n", encoding="utf-8")
+
+            generator = PythonGenerator(
+                docs_root=docs_root,
+                destination_dir=destination_dir,
+                package_name="existing_profiles",
+            )
+            self.assertEqual(package_file.read_text(encoding="utf-8"), "# existing package\n")
+
+            with self.assertRaisesRegex(ValueError, "No capabilities, features, or profiles were loaded"):
+                generator.generate()
+
+            self.assertEqual(package_file.read_text(encoding="utf-8"), "# existing package\n")
+
     def test_generator_is_available_from_top_level_package(self):
-        from usd_profiles_nvidia.codegen import (
-            PythonGenerator as CodegenPythonGenerator,
-        )
+        from usd_profiles.codegen import PythonGenerator as CodegenPythonGenerator
 
         self.assertIs(PythonGenerator, CodegenPythonGenerator)
 
@@ -37,15 +69,9 @@ class TestPythonGenerator(unittest.TestCase):
         self.assertTrue(os.path.exists(output_dir))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "__init__.py")))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "__init__.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_capabilities.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_examples.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_features.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_parameters.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_profiles.py")))
+        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_dataclasses.py")))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_protocols.py")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_api", "_requirements.py")))
         self.assertFalse(os.path.exists(os.path.join(output_dir, "_api", "__pycache__")))
-        self.assertTrue(os.path.exists(os.path.join(output_dir, "_protocols.py")))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "_requirements.py")))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "_capabilities.py")))
         self.assertTrue(os.path.exists(os.path.join(output_dir, "_profiles.py")))
@@ -53,6 +79,20 @@ class TestPythonGenerator(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(output_dir, "capabilities.json")))
         self.assertFalse(os.path.exists(os.path.join(destination_dir, "capabilities.json")))
         self.assertFalse(os.path.exists(os.path.join(output_dir, "resources", "capabilities.json")))
+        for name in (
+            "__init__",
+            "_parameters",
+            "_requirements",
+            "_capabilities",
+            "_profiles",
+            "_features",
+            "_examples",
+        ):
+            content = Path(output_dir, f"{name}.py").read_text(encoding="utf-8")
+            self.assertTrue(content.startswith(PyLicenseParser.default_header))
+            for line in content.splitlines():
+                self.assertEqual(line, line.rstrip())
+            self.assertNotIn("\n\n\n\n", content)
 
     def assert_protocols(self, module) -> None:
         self.assertTrue(hasattr(module, "RequirementProtocol"))
@@ -74,18 +114,25 @@ class TestPythonGenerator(unittest.TestCase):
         default_feature = module.Feature("empty", "1.0.0", "")
         default_profile = module.Profile("empty", "1.0.0", "")
         self.assertEqual(default_capability.requirements, [])
+        self.assertEqual(default_capability.fail_on_warning, [])
         self.assertEqual(default_feature.requirements, [])
+        self.assertEqual(default_feature.fail_on_warning, [])
         self.assertEqual(default_feature.dependencies, [])
+        self.assertEqual(default_feature.parameters, ())
         self.assertEqual(default_profile.features, [])
         self.assertEqual(default_profile.capabilities, [])
         self.assertEqual(default_profile.profile_features, [])
 
         for requirement in module.Requirements:
             self.assertIsInstance(requirement, module.RequirementProtocol)
+            hash(requirement)
         for capability in module.Capabilities:
             self.assertIsInstance(capability, module.CapabilityProtocol)
+            self.assertEqual(capability.fail_on_warning, [])
+            hash(capability)
         for feature in module.Features:
             self.assertIsInstance(feature, module.FeatureProtocol)
+            self.assertEqual(feature.fail_on_warning, [])
             for dependency in feature.dependencies:
                 self.assertTrue(
                     isinstance(dependency, module.FeatureProtocol) or isinstance(dependency, module.FeatureRefProtocol)
@@ -97,7 +144,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_py(self):
         """Test basic code generation (legacy, no reverse_domain)."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "simple-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -118,7 +165,6 @@ class TestPythonGenerator(unittest.TestCase):
             )
 
             with import_generated_module(os.path.join(tmpdirname, "python"), "omni.profiles") as profiles:
-
                 self.assert_protocols(profiles)
                 self.assertTrue(hasattr(profiles.Capabilities, "GEOMETRY"))
                 self.assertEqual(profiles.Capabilities.GEOMETRY.id, "geometry")
@@ -139,7 +185,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_with_examples(self):
         """Test code generation with requirement examples."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "simple-profile")
         with TemporaryDirectory() as tmpdirname:
@@ -156,7 +202,6 @@ class TestPythonGenerator(unittest.TestCase):
             with import_generated_module(
                 os.path.join(tmpdirname, "python"), "omni.profile_examples"
             ) as profile_examples:
-
                 invalid_example = profile_examples.Examples.SCATTERED_XFORMS_WITHOUT_COMMON_ROOT_NOK
                 valid_example = profile_examples.Examples.ALL_XFORMS_UNDER_SINGLE_ROOT_OK
                 self.assertEqual(invalid_example.display_name, "Scattered Xforms without common root")
@@ -171,7 +216,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_with_parameters(self):
         """Test code generation with parameters (legacy, no reverse_domain)."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "param-test-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -186,7 +231,6 @@ class TestPythonGenerator(unittest.TestCase):
             self.assert_files(output_dir, generator.destination_dir)
 
             with import_generated_module(os.path.join(tmpdirname, "python"), "omni.test_params") as test_params:
-
                 self.assert_protocols(test_params)
                 self.assertTrue(hasattr(test_params.Capabilities, "TEST"))
                 self.assertEqual(test_params.Capabilities.TEST.id, "test")
@@ -200,10 +244,55 @@ class TestPythonGenerator(unittest.TestCase):
                 self.assertTrue(hasattr(test_params.Requirements, "VG_RTX_004_V1_0_0"))
                 self.assertEqual(test_params.Requirements.VG_RTX_004_V1_0_0.code, "VG.RTX.004")
                 self.assertTrue(hasattr(test_params.Parameters, "MODE"))
+                self.assertTrue(hasattr(test_params.Parameters, "GRAVITY_DIRECTION"))
+                self.assertEqual(test_params.Parameters.GRAVITY_DIRECTION.assigned_value, (0.0, 0.0, -1.0))
+
+    def test_codegen_with_feature_parameters(self):
+        features_root = Path(__file__).parent / "resources" / "simple-feature-parameters"
+        with TemporaryDirectory() as tmpdirname:
+            PythonGenerator(
+                features_root=str(features_root),
+                destination_dir=tmpdirname,
+                package_name="feature_parameters",
+            ).generate()
+
+            with import_generated_module(tmpdirname, "feature_parameters") as generated:
+                self.assertEqual(
+                    generated.Features.EXAMPLE_V1_0_0.parameters,
+                    (
+                        generated.Parameter("TRANSFORM_TOLERANCE", generated.ParameterType.FLOAT, 0.001),
+                        generated.Parameter("MODE", generated.ParameterType.ENUM, "strict", ("strict", "lax")),
+                        generated.Parameter("GRAVITY_DIRECTION", generated.ParameterType.FLOAT_TUPLE, (0.0, -1.0, 0.0)),
+                    ),
+                )
+
+    def test_codegen_with_nonfinite_feature_parameters(self):
+        source = Path(__file__).parent / "resources" / "simple-feature-parameters" / "example.md"
+        with TemporaryDirectory() as tmpdirname:
+            features_root = Path(tmpdirname, "features")
+            features_root.mkdir()
+            (features_root / "example.md").write_text(
+                source.read_text(encoding="utf-8")
+                + "| POSITIVE_INFINITY | float | inf |\n"
+                + "| NEGATIVE_INFINITY | float | -inf |\n"
+                + "| NOT_A_NUMBER | float | nan |\n",
+                encoding="utf-8",
+            )
+            PythonGenerator(
+                features_root=str(features_root),
+                destination_dir=tmpdirname,
+                package_name="nonfinite_parameters",
+            ).generate()
+
+            with import_generated_module(tmpdirname, "nonfinite_parameters") as generated:
+                positive, negative, nan = generated.Features.EXAMPLE_V1_0_0.parameters[-3:]
+                self.assertEqual(positive.assigned_value, math.inf)
+                self.assertEqual(negative.assigned_value, -math.inf)
+                self.assertTrue(math.isnan(nan.assigned_value))
 
     def test_codegen_with_optional_profile_features(self):
         """Test code generation exposes optional profile feature references."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "optional-profile-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -220,7 +309,6 @@ class TestPythonGenerator(unittest.TestCase):
             with import_generated_module(
                 os.path.join(tmpdirname, "python"), "omni.optional_profiles"
             ) as optional_profiles:
-
                 self.assert_protocols(optional_profiles)
                 profile = optional_profiles.Profiles.OPTIONAL_PROFILE_V1_0_0
                 self.assertEqual(
@@ -240,7 +328,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_with_feature_dependencies(self):
         """Test code generation exposes feature dependency references."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "feature-dependency-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -275,7 +363,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_with_external_requirement_refs(self):
         """External requirement refs generate RequirementRef values while local refs stay local enums."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "external-requirement-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -291,7 +379,6 @@ class TestPythonGenerator(unittest.TestCase):
             self.assert_files(output_dir, generator.destination_dir)
 
             with import_generated_module(os.path.join(tmpdirname, "python"), "usd.generated") as generated:
-
                 expected_requirements = [
                     generated.Requirements.REQ_001_V1_0_0,
                     generated.Requirements.REQ_002_V1_0_0,
@@ -310,7 +397,7 @@ class TestPythonGenerator(unittest.TestCase):
 
     def test_codegen_with_reverse_domain(self):
         """reverse_domain auto-qualifies short names; enum members have the prefix stripped."""
-        from usd_profiles_nvidia.codegen import PythonGenerator
+        from usd_profiles.codegen import PythonGenerator
 
         docs_root = os.path.join(os.path.dirname(__file__), "resources", "namespace-spec")
         with TemporaryDirectory() as tmpdirname:
@@ -337,7 +424,6 @@ class TestPythonGenerator(unittest.TestCase):
             self.assertIn("com.nvidia.simready.prop_robotics_neutral", graph_data["capabilities"])
 
             with import_generated_module(os.path.join(tmpdirname, "python"), "simready.foundations.core") as core:
-
                 self.assertTrue(hasattr(core.Requirements, "MATERIALS_MAT_001_V1_0_0"))
                 self.assertEqual(
                     core.Requirements.MATERIALS_MAT_001_V1_0_0.code,
@@ -361,3 +447,56 @@ class TestPythonGenerator(unittest.TestCase):
                     core.Capabilities.MATERIALS.id,
                     "com.nvidia.simready.materials",
                 )
+
+    def test_codegen_with_custom_license(self):
+        docs_root = Path(__file__).parent / "resources" / "simple-profile"
+        with TemporaryDirectory() as directory:
+            header = "# SPDX-License-Identifier: MIT\n"
+            source = Path(directory) / "existing.py"
+            source.write_text(header + "\nVALUE = 42\n", encoding="utf-8")
+            generator = PythonGenerator(
+                docs_root=str(docs_root),
+                destination_dir=directory,
+                package_name="example_requirements",
+                header_from=str(source),
+            )
+            generator.generate()
+
+            output = Path(generator.python_output_dir)
+            for module in output.glob("*.py"):
+                self.assertTrue(module.read_text(encoding="utf-8").startswith(header))
+
+    def test_codegen_preserves_package_with_invalid_header(self):
+        docs_root = Path(__file__).parent / "resources" / "simple-profile"
+        with TemporaryDirectory() as directory:
+            generator = PythonGenerator(
+                docs_root=str(docs_root),
+                destination_dir=directory,
+                package_name="example_requirements",
+            )
+            generator.generate()
+            output = Path(generator.python_output_dir)
+            before = {path.relative_to(output): path.read_bytes() for path in output.rglob("*") if path.is_file()}
+            source = Path(directory) / "no_spdx.py"
+            source.write_text("VALUE = 42\n", encoding="utf-8")
+            generator.header_from = str(source)
+            with self.assertRaisesRegex(ValueError, "No leading SPDX comment block"):
+                generator.generate()
+            after = {path.relative_to(output): path.read_bytes() for path in output.rglob("*") if path.is_file()}
+            self.assertEqual(before, after)
+
+    def test_codegen_preserves_fail_on_warning(self):
+        root = Path(__file__).parent / "resources" / "fail-on-warning-spec"
+        with TemporaryDirectory() as output:
+            PythonGenerator(
+                docs_root=str(root),
+                destination_dir=output,
+                package_name="warning_profiles",
+                reverse_domain="com.example",
+            ).generate()
+            with import_generated_module(output, "warning_profiles") as generated:
+                requirement = generated.Requirements.VG_002_V1_0_0
+                self.assertEqual(requirement.code, "com.example.VG.002")
+                self.assertEqual(generated.Capabilities.GEOMETRY.fail_on_warning, [requirement])
+                self.assertEqual(generated.Features.DESCRIPTOR.fail_on_warning, [requirement])
+                self.assertEqual(generated.Features.PERFORMANCE.fail_on_warning, [generated.Requirements.VG_001_V1_0_0])

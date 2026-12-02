@@ -6,13 +6,13 @@ import unittest
 
 from common import get_url
 from pxr import Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     AsyncBatchRunner,
     AsyncCounter,
     DelegateContextManager,
     PeriodicCallback,
 )
-from usd_validation_nvidia._context_managers import (
+from usd_validate._context_managers import (
     MAXIMUM_BATCH_SIZE,
     MAXIMUM_COUNT_SIZE,
 )

@@ -57,7 +57,7 @@ and all referenced requirements.
 Requirement default values are part of the generated package. A production line can override them from the CLI:
 
 ```bash
-nvidia_usd_validate \
+usd-validate \
   --profile com.example.factory.Factory-Asset \
   --parameter MAX_X_METERS=4.0 \
   --parameter MAX_Y_METERS=3.0 \
@@ -69,7 +69,7 @@ The same can be done from Python:
 
 ```python
 import factory_asset_profiles
-from usd_validation_nvidia import UserParameter, ValidationEngine
+from usd_validate import UserParameter, ValidationEngine
 
 engine = ValidationEngine()
 engine.enable_profile(factory_asset_profiles.Profiles.FACTORY_ASSET)

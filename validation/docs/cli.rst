@@ -1,7 +1,7 @@
 Command Line Interface
 ######################
 
-usage: nvidia_usd_validate [-h] [--version] [-e] [-r RULE] [-D RULE] [-c CATEGORY]
+usage: usd-validate [-h] [--version] [-e] [-r RULE] [-D RULE] [-c CATEGORY]
                            [--disable-category CATEGORY] [--requirement REQUIREMENT]
                            [--capability CAPABILITY] [--feature FEATURE]
                            [--disable-feature FEATURE] [--profile PROFILE]
@@ -261,7 +261,8 @@ options:
   --disable-profile PROFILE
                         | Profile to disable. Valid options include: (default: [])
   --parameter PARAMETER
-                        | Parameter to override in NAME=VALUE format. Can be specified multiple times. (default: [])
+                        | Parameter to override in NAME=VALUE format. Can be specified multiple times.
+                        | VALUE can also be a tuple of floats, for example (0.0, 1.0) for a tuple of two values. (default: [])
   -f, --fix, --no-fix   Whether to fix issues. (default: False)
   --stamp, --no-stamp   Stamp the asset's metadata with validation profile info after successful validation. Requires --profile. (default: False)
   -p PREDICATE, --predicate PREDICATE
@@ -292,6 +293,14 @@ options:
   --csv-output CSV      Path to the CSV output file. (default: None)
   --json-output JSON    Path to the JSON output file. (default: None)
 
+Tuple parameter overrides
+#########################
+
+Use ``--parameter 'physics:gravityDirection=(0.0,0.0,-1.0)'`` to override a ``tuple[float, float, float]`` parameter.
+Array syntax such as ``[0.0,0.0,-1.0]`` is also accepted and converted to a tuple. Tuples may have any length;
+use ``()`` for an empty tuple or ``(1.0,)`` for a single element. Quote the full ``NAME=VALUE`` argument as
+needed by your shell. Elements must be numbers; integers are converted to floats.
+
 Multiprocess validation
 #######################
 
@@ -301,12 +310,12 @@ runners entirely and leaves the existing inline and thread routing unchanged.
 
 .. code-block:: shell
 
-   nvidia_usd_validate --process 2 asset.usd
+   usd-validate --process 2 asset.usd
 
 This feature is **experimental**. Two things follow from that, and both matter
 when deciding whether to enable it:
 
-- Only callbacks decorated with :py:func:`~usd_validation_nvidia.multiprocess_safe`
+- Only callbacks decorated with :py:func:`~usd_validate.multiprocess_safe`
   are eligible. In the shipped rule set that is ``LayerSpecChecker.CheckLayer``
   alone, so most validation runs will see little or no change. See
   :doc:`authoring` to mark your own rules.
@@ -317,4 +326,4 @@ when deciding whether to enable it:
 The same setting is available through the Python API as
 ``ValidationEngine(processes=COUNT)``.
 
-See https://github.com/NVIDIA-Omniverse/usd-validation-nvidia for more details.
+See https://github.com/NVIDIA-Omniverse/usd-validate for more details.

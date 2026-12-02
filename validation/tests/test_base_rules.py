@@ -4,10 +4,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase, get_url
 from pxr import Sdf, Usd, UsdGeom, UsdShade, UsdUtils
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     DelegateContextManager,
     KindChecker,
@@ -18,7 +18,7 @@ from usd_validation_nvidia import (
     TypeChecker,
     ValidationEngine,
 )
-from usd_validation_nvidia.tests import IsAFailure, IsAnError, IsAWarning
+from usd_validate.tests import IsAFailure, IsAnError, IsAWarning
 
 
 class ExtentsCheckerTest(AsyncioValidationTestCase):

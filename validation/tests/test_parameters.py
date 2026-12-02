@@ -4,7 +4,7 @@
 
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     Parameter,
     ParameterMapping,
     ParameterProtocol,
@@ -130,6 +130,16 @@ class ParameterMappingTests(unittest.TestCase):
         self.assertEqual(len(params.data["TOLERANCE"]), 2)
         self.assertEqual(params.data["TOLERANCE"][0], user_param)  # User override
         self.assertEqual(params.data["TOLERANCE"][1], TOLERANCE)  # Original
+
+    def test_user_parameter_tuple_override_ok(self):
+        parameter = Parameter("DIRECTION", "tuple[float, ...]", (0.0, 0.0, -1.0))
+        params = ParameterMapping((parameter,))
+
+        user_param = UserParameter(parameter=parameter, assigned_value=(0.0, -1.0, 0.0))
+        params.add(user_param)
+
+        self.assertEqual(params["DIRECTION"].assigned_value, (0.0, -1.0, 0.0))
+        self.assertEqual(params.data["DIRECTION"], [user_param, parameter])
 
     def test_user_parameter_multiple_overrides_ok(self):
         params = ParameterMapping((TOLERANCE,))

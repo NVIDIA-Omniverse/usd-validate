@@ -20,7 +20,7 @@ compatibility: "Requires Python 3.10-3.14, uv or pip, network access to Python p
 
 ## Purpose
 
-`usd-validation-nvidia` features can reference requirements and depend on features that are owned and implemented by
+`usd-validate` features can reference requirements and depend on features that are owned and implemented by
 another installed validation package. This skill shows the smallest useful plugin that generates:
 
 - one feature containing a `RequirementRef` to a built-in `com.nvidia.usd` requirement
@@ -73,13 +73,13 @@ that folder already exists, choose a different folder name or move the existing 
 ```bash
 mkdir -p my-usd-validation-plugin && cd my-usd-validation-plugin
 uv init --no-workspace --python 3.11
-uv add "usd-validation-nvidia[usd]>=1.20.0"
+uv add "usd-validate[usd]>=1.20.0"
 ```
 
 Declare the plugin entry point and generated package force-include in `pyproject.toml`:
 
 ```toml
-[project.entry-points."usd_validation_nvidia"]
+[project.entry-points."usd_validate"]
 my_plugin = "main:Plugin"
 
 [tool.hatch.build.targets.wheel.force-include]
@@ -89,7 +89,7 @@ my_plugin = "main:Plugin"
 ## Setup with pip
 
 ```bash
-pip install "usd-validation-nvidia[usd]>=1.20.0"
+pip install "usd-validate[usd]>=1.20.0"
 pip install -e .
 ```
 
@@ -109,7 +109,7 @@ the requirement referenced by `com.example.usd.ex_001`. It also references built
 directly so the generated dependent feature is concrete; that requirement passes on the example asset.
 
 Use the in-repo `profiles/` member (`--with ./profiles`) so generated features preserve external
-requirement references and feature dependencies as reference objects (requires usd-profiles-nvidia >= 1.16.0;
+requirement references and feature dependencies as reference objects (requires usd-profiles >= 1.16.0;
 the in-repo member satisfies this).
 
 ### Generate
@@ -120,7 +120,7 @@ From the repository root:
 uv run \
   --no-project \
   --with ./profiles \
-  python -m usd_profiles_nvidia.codegen \
+  python -m usd_profiles.codegen \
     --docs-root validation/examples/python/validate-references/specs \
     --destination-dir validation/examples/python/validate-references \
     --package-name example_validate_references \
@@ -133,7 +133,7 @@ On Windows:
 uv run `
   --no-project `
   --with ./profiles `
-  python -m usd_profiles_nvidia.codegen `
+  python -m usd_profiles.codegen `
     --docs-root validation/examples/python/validate-references/specs `
     --destination-dir validation/examples/python/validate-references `
     --package-name example_validate_references `
@@ -158,7 +158,7 @@ requirement.
 
 From the repository root, run the example feature to see the referenced built-in requirement fail:
 
-This example requires `usd-validation-nvidia>=1.20.0`, which resolves generated `RequirementRef` objects to the
+This example requires `usd-validate>=1.20.0`, which resolves generated `RequirementRef` objects to the
 registered concrete requirements. If validation fails with `AttributeError: 'RequirementRef' object has no attribute
 'parameters'`, the environment is using an older build.
 
@@ -166,7 +166,7 @@ registered concrete requirements. If validation fails with `AttributeError: 'Req
 uv run \
   --with ./validation \
   --with validation/examples/python/validate-references \
-  nvidia_usd_validate --feature com.example.usd.ex_002 validation/examples/assets/asset-missing-default-prim.usda
+  usd-validate --feature com.example.usd.ex_002 validation/examples/assets/asset-missing-default-prim.usda
 ```
 
 This failure run is expected to exit non-zero and report `com.nvidia.usd.HI.004`, even though validation selected
@@ -179,7 +179,7 @@ On Windows:
 uv run `
   --with ./validation `
   --with validation/examples/python/validate-references `
-  nvidia_usd_validate --feature com.example.usd.ex_002 validation/examples/assets/asset-missing-default-prim.usda
+  usd-validate --feature com.example.usd.ex_002 validation/examples/assets/asset-missing-default-prim.usda
 ```
 
 ## Key Types / Functions
@@ -195,8 +195,8 @@ uv run `
 
 | Package | Purpose |
 |---------|---------|
-| `usd-validation-nvidia[usd]>=1.20.0` | Engine, CLI, plugin discovery, built-in `com.nvidia.usd` requirements, and OpenUSD runtime |
-| `usd-profiles-nvidia` | Codegen package for generated feature DTOs |
+| `usd-validate[usd]>=1.20.0` | Engine, CLI, plugin discovery, built-in `com.nvidia.usd` requirements, and OpenUSD runtime |
+| `usd-profiles` | Codegen package for generated feature DTOs |
 
 ## Limitations
 
@@ -215,13 +215,13 @@ uv run `
 - Register dependent local features together; selecting `ex_002` cannot resolve `ex_001` unless both are registered.
 - Do not register duplicate rules for requirements already implemented by another package unless intentionally
   overriding the requirement validator.
-- Confirm the feature appears in `nvidia_usd_validate --help` before debugging rule execution.
+- Confirm the feature appears in `usd-validate --help` before debugging rule execution.
 - Use `LoadedSpecifications.validate()` for optional, non-mutating local structural diagnostics. It does not eagerly
   resolve lazy references, and unresolved references remain valid loaded state.
 
 ## Troubleshooting
 
-- If `--feature` does not list the feature, confirm the plugin entry point uses the `usd_validation_nvidia` group and
+- If `--feature` does not list the feature, confirm the plugin entry point uses the `usd_validate` group and
   the plugin package is installed in the run environment.
 - If building the plugin fails because `example_validate_references` is missing, run feature codegen before installing or
   building the example plugin.

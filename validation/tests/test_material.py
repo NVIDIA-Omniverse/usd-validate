@@ -3,6 +3,7 @@
 #
 import os
 import pathlib
+import re
 import shutil
 import typing
 import unittest
@@ -11,26 +12,222 @@ from dataclasses import dataclass
 from tempfile import TemporaryDirectory
 from typing import Any
 
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase, get_url
-from pxr import Sdf, Sdr, Usd, UsdGeom, UsdShade
-from usd_validation_nvidia import (
+from pxr import Sdf, Sdr, Tf, Usd, UsdGeom, UsdShade
+from usd_validate import (
     FixStatus,
     IssueFixer,
     IssuePredicates,
+    MaterialNestingChecker,
     MaterialOutOfScopeChecker,
     MaterialPathChecker,
     MaterialUsdPreviewSurfaceChecker,
     ShaderImplementationSourceChecker,
     UsdDanglingMaterialBinding,
     UsdMaterialBindingApi,
+    UsdShadeShaderSdrCompliance,
     UsdShadeSubsetsMaterialBindFamilyChecker,
     ValidationEngine,
     get_sdf_type_for_shader_property,
     is_package_installed,
     register_requirements,
 )
-from usd_validation_nvidia.tests import IsAFailure, IsAWarning
+from usd_validate.tests import IsAFailure, IsAWarning
+
+
+@unittest.skipUnless(UsdShadeShaderSdrCompliance.is_implemented(), "Requires native ShaderSdrCompliance validator")
+class UsdShadeShaderSdrComplianceTest(AsyncioValidationTestCase):
+    async def test_unavailable_source_type_warns_but_registered_type_fails(self):
+        with TemporaryDirectory() as directory:
+            mdl = pathlib.Path(directory, "material.mdl")
+            mdl.write_text("mdl 1.6; export material Test() = material();\n")
+            stage = Usd.Stage.CreateInMemory()
+            shader = UsdShade.Shader.Define(stage, "/Shader")
+            shader.SetSourceAsset(Sdf.AssetPath(str(mdl)), "mdl")
+            shader.SetSourceAssetSubIdentifier("Test", "mdl")
+            for registered in (False, True):
+                with self.subTest(registered=registered):
+                    # The native validator runs unchanged. Simulate discovery of
+                    # MDL definitions separately from loading this particular node.
+                    source_types = ["USD", "glslfx"] + (["mdl"] if registered else [])
+                    assertion = IsAFailure if registered else IsAWarning
+                    with unittest.mock.patch.object(
+                        Sdr.Registry, "GetAllShaderNodeSourceTypes", return_value=source_types
+                    ):
+                        await self.assertRuleAsync(
+                            asset=stage,
+                            rule=UsdShadeShaderSdrCompliance,
+                            asserts=[
+                                assertion("sourceType 'mdl'.*not found in sdrRegistry", at=Sdf.Path(f"/Shader.{name}"))
+                                for name in ("info:mdl:sourceAsset", "info:mdl:sourceAsset:subIdentifier")
+                            ],
+                        )
+
+    async def test_unknown_shader_id_still_fails(self):
+        stage = Usd.Stage.CreateInMemory()
+        shader = UsdShade.Shader.Define(stage, "/Shader")
+        shader.CreateIdAttr("NonexistentShaderForComplianceTest")
+        await self.assertRuleAsync(
+            asset=stage,
+            rule=UsdShadeShaderSdrCompliance,
+            asserts=[IsAFailure("shaderId .* not found in sdrRegistry", at=shader.GetIdAttr().GetPath())],
+        )
+
+    async def test_known_shader_input_type_is_still_checked(self):
+        try:
+            node = Sdr.Registry().GetShaderNodeByIdentifier("UsdPreviewSurface")
+        except Tf.ErrorException as error:
+            if "Could not find shader resource: shaderDefs.usda" not in str(error):
+                raise
+            self.skipTest("Requires UsdPreviewSurface shader definitions")
+        if not node:
+            self.skipTest("Requires UsdPreviewSurface shader definitions")
+        stage = Usd.Stage.CreateInMemory()
+        shader = UsdShade.Shader.Define(stage, "/Shader")
+        shader.CreateIdAttr("UsdPreviewSurface")
+        for input_type in (Sdf.ValueTypeNames.Float, Sdf.ValueTypeNames.Color3f):
+            with self.subTest(input_type=input_type):
+                shader.GetPrim().RemoveProperty("inputs:roughness")
+                shader.CreateInput("roughness", input_type)
+                await self.assertRuleAsync(
+                    asset=stage,
+                    rule=UsdShadeShaderSdrCompliance,
+                    asserts=(
+                        []
+                        if input_type == Sdf.ValueTypeNames.Float
+                        else [IsAFailure("Incorrect type.*", at=Sdf.Path("/Shader.inputs:roughness"))]
+                    ),
+                )
+
+    async def test_missing_mdl_file_still_fails_path_check(self):
+        with TemporaryDirectory() as directory:
+            stage = Usd.Stage.CreateInMemory()
+            shader = UsdShade.Shader.Define(stage, "/Shader")
+            shader.SetSourceAsset(Sdf.AssetPath(str(pathlib.Path(directory, "missing.mdl"))), "mdl")
+            await self.assertFailureAsync(asset=stage, rule=MaterialPathChecker)
+
+
+class MaterialNestingCheckerTest(AsyncioValidationTestCase):
+    @staticmethod
+    def nesting_failure(parent: str, nested: str) -> IsAFailure:
+        return IsAFailure(
+            re.escape(f"Material <{parent}> contains nested Material <{nested}>."),
+            at=Sdf.Path(parent),
+            requirement=cap.Requirements.VM_NEST_001,
+        )
+
+    async def test_examples(self):
+        await self.assertExamplesAsync(requirement=cap.Requirements.VM_NEST_001)
+
+    async def test_indirect_nesting(self):
+        for intermediate_type in ("Scope", "NodeGraph", ""):
+            with self.subTest(intermediate_type=intermediate_type):
+                stage = Usd.Stage.CreateInMemory()
+                UsdShade.Material.Define(stage, "/Parent")
+                stage.DefinePrim("/Parent/Intermediate", intermediate_type)
+                UsdShade.Material.Define(stage, "/Parent/Intermediate/Nested")
+                await self.assertRuleAsync(
+                    asset=stage,
+                    rule=MaterialNestingChecker,
+                    asserts=[self.nesting_failure("/Parent", "/Parent/Intermediate/Nested")],
+                )
+
+    async def test_one_failure_per_containing_material(self):
+        stage = Usd.Stage.CreateInMemory()
+        for path in ("/Parent", "/Parent/Child", "/Parent/Child/Grandchild", "/Parent/Sibling"):
+            UsdShade.Material.Define(stage, path)
+        await self.assertRuleAsync(
+            asset=stage,
+            rule=MaterialNestingChecker,
+            asserts=[
+                self.nesting_failure("/Parent", "/Parent/Child"),
+                self.nesting_failure("/Parent/Child", "/Parent/Child/Grandchild"),
+            ],
+        )
+
+    async def test_valid_materials(self):
+        stage = Usd.Stage.CreateInMemory()
+        UsdShade.Material.Define(stage, "/Looks/First")
+        UsdShade.Material.Define(stage, "/Looks/Second")
+        UsdShade.NodeGraph.Define(stage, "/Looks/First/Graph")
+        UsdShade.NodeGraph.Define(stage, "/Looks/First/Graph/Subgraph")
+        UsdShade.Shader.Define(stage, "/Looks/First/Graph/Subgraph/Shader")
+        await self.assertRuleAsync(asset=stage, rule=MaterialNestingChecker, asserts=[])
+
+    async def test_instance_proxy_descendant(self):
+        stage = Usd.Stage.CreateInMemory()
+        stage.DefinePrim("/Source", "Scope")
+        UsdShade.Material.Define(stage, "/Source/Nested")
+        UsdShade.Material.Define(stage, "/Parent")
+        instance = stage.DefinePrim("/Parent/Instance")
+        instance.GetReferences().AddInternalReference("/Source")
+        instance.SetInstanceable(True)
+        self.assertTrue(stage.GetPrimAtPath("/Parent/Instance/Nested").IsInstanceProxy())
+        await self.assertRuleAsync(
+            asset=stage,
+            rule=MaterialNestingChecker,
+            asserts=[self.nesting_failure("/Parent", "/Parent/Instance/Nested")],
+        )
+        engine = ValidationEngine(init_rules=False, instance_prototypes=False)
+        engine.enable_rule(MaterialNestingChecker)
+        results = await engine.validate_async(stage)
+        self.assertEqualIssues([], results.issues())
+
+    def test_shared_ancestor_walk_is_cached(self):
+        stage = Usd.Stage.CreateInMemory()
+        path = "/Root"
+        for _ in range(50):
+            path += "/Scope"
+        stage.DefinePrim(path, "Scope")
+        materials = [UsdShade.Material.Define(stage, f"{path}/Material{i}").GetPrim() for i in range(20)]
+        checker = MaterialNestingChecker()
+        get_parent = Usd.Prim.GetParent
+        parent_calls = unittest.mock.Mock(side_effect=get_parent)
+
+        def counted_get_parent(prim):
+            return parent_calls(prim)
+
+        with unittest.mock.patch.object(Usd.Prim, "GetParent", counted_get_parent):
+            for material in materials:
+                checker.CheckPrim(material)
+            self.assertLessEqual(parent_calls.call_count, 51 + len(materials))
+        self.assertEqual([], checker.GetIssues())
+
+    def test_invalidated_ancestor_cache(self):
+        for cached_ancestor_type in (None, "Scope"):
+            with self.subTest(cached_ancestor_type=cached_ancestor_type):
+                stage = Usd.Stage.CreateInMemory()
+                material = UsdShade.Material.Define(stage, "/Material").GetPrim()
+                cached_ancestor_path = Sdf.Path("/CachedAncestor")
+                if cached_ancestor_type:
+                    stage.DefinePrim(cached_ancestor_path, cached_ancestor_type)
+
+                checker = MaterialNestingChecker()
+                checker._material_ancestors[material.GetPath()] = cached_ancestor_path
+                checker.CheckPrim(material)
+
+                self.assertEqual([], checker.GetIssues())
+
+    async def test_unselected_intermediate_variant(self):
+        for initial_selection in ("empty", "nested"):
+            with self.subTest(initial_selection=initial_selection):
+                stage = Usd.Stage.CreateInMemory()
+                UsdShade.Material.Define(stage, "/Parent")
+                intermediate = stage.DefinePrim("/Parent/Intermediate", "Scope")
+                variants = intermediate.GetVariantSets().AddVariantSet("contents")
+                for selection in ("empty", "nested"):
+                    variants.AddVariant(selection)
+                    variants.SetVariantSelection(selection)
+                    with variants.GetVariantEditContext():
+                        if selection == "nested":
+                            UsdShade.Material.Define(stage, "/Parent/Intermediate/Nested")
+                variants.SetVariantSelection(initial_selection)
+                await self.assertRuleAsync(
+                    asset=stage,
+                    rule=MaterialNestingChecker,
+                    asserts=[self.nesting_failure("/Parent", "/Parent/Intermediate/Nested")],
+                )
 
 
 class MaterialOutOfScopeCheckerTest(AsyncioValidationTestCase):
@@ -445,7 +642,6 @@ class _InputValue:
 
 @register_requirements(cap.Requirements.VM_PS_001, override=True)
 class CustomizedMaterialUsdPreviewSurfaceChecker(MaterialUsdPreviewSurfaceChecker):
-
     # inputs to skip/not process for whatever reason.
     INPUTS_TO_SKIP: typing.ClassVar[list[str]] = [
         # Omniverse specific items to skip

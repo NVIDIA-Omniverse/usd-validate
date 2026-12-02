@@ -5,8 +5,8 @@
 import unittest
 from pathlib import Path
 
-from usd_profiles_nvidia import __version__, get_version
-from usd_profiles_nvidia.model import IdVersion, Version
+from usd_profiles import __version__, get_version
+from usd_profiles.model import IdVersion, Version
 
 
 class TestPackageVersion(unittest.TestCase):

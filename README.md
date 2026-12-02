@@ -1,17 +1,17 @@
-# USD Validation NVIDIA
+# USD Validate
 
-`usd-validation-nvidia` is a repository for NVIDIA OpenUSD asset validation and
+`usd-validate` is a repository for NVIDIA OpenUSD asset validation and
 profile tooling. It contains an extensible validation engine, a command line
 validator, and the profile/specification utilities used to describe OpenUSD
 capabilities, features, and requirements.
 
-The repository publishes two Python packages from the same commit, both
+The repository publishes two canonical Python packages from the same commit, both
 versioned from the shared [`VERSION.md`](VERSION.md):
 
-- [`usd-validation-nvidia`](validation/README.md): A standalone validation
-  framework for OpenUSD assets, including the `nvidia_usd_validate` CLI,
+- [`usd-validate`](validation/README.md): A standalone validation
+  framework for OpenUSD assets, including the `usd-validate` CLI,
   built-in rule registries, JSON/CSV reporting, and automatic issue fixing.
-- [`usd-profiles-nvidia`](profiles/README.md): Tooling for authoring profile
+- [`usd-profiles`](profiles/README.md): Tooling for authoring profile
   specifications in Markdown, generating Python code, and integrating profile
   documentation with Sphinx.
 
@@ -30,54 +30,45 @@ versioned from the shared [`VERSION.md`](VERSION.md):
 Install the released validation engine:
 
 ```bash
-pip install usd-validation-nvidia
+pip install usd-validate
 ```
 
 Install the released profile tooling:
 
 ```bash
-pip install usd-profiles-nvidia
+pip install usd-profiles
 ```
 
-Optional extras are available for OpenUSD, NumPy, and Sphinx integrations. See
-the package READMEs for details:
+Validation extras are available for OpenUSD and NumPy. Install Sphinx separately
+for documentation builds. See the package READMEs for details:
 
 - [Validation package README](validation/README.md)
 - [Profiles package README](profiles/README.md)
 
 ## Build From Source
 
-Generate the validation capabilities package from the in-repository profile
-tooling, then build all packages:
+Build all packages; the validation build generates its capabilities automatically
+using the in-repository profile tooling:
 
 ```bash
-uv run \
-  --no-project \
-  --with ./profiles \
-  python -m usd_profiles_nvidia.codegen \
-    --docs-root specs \
-    --destination-dir validation/src \
-    --package-name usd_validation_nvidia.capabilities \
-    --reverse-domain com.nvidia.usd
-
 uv build --all-packages -o dist
 ```
 
-`uv build --all-packages` produces wheels and source distributions for both
-`usd-validation-nvidia` and `usd-profiles-nvidia`.
+`uv build --all-packages` produces wheels and source distributions for
+`usd-validate`, `usd-profiles`, and their legacy compatibility packages.
 
 ## Basic Validation
 
 After installing the validation package, run the CLI against a USD asset:
 
 ```bash
-nvidia_usd_validate path/to/asset.usda
+usd-validate path/to/asset.usda
 ```
 
 The validation engine can also be used from Python:
 
 ```python
-from usd_validation_nvidia import ValidationEngine
+from usd_validate import ValidationEngine
 
 engine = ValidationEngine()
 results = engine.validate("path/to/asset.usda")
@@ -88,15 +79,15 @@ for issue in results.issues():
 
 ## Documentation
 
-- [Full Documentation](https://nvidia-omniverse.github.io/usd-validation-nvidia/)
-- [Validation API Reference](https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/api.html)
-- [Available Validation Rules](https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/rules.html)
-- [Validation Requirements](https://nvidia-omniverse.github.io/usd-validation-nvidia/validation/docs/requirements.html)
-- [Profile Authoring](https://nvidia-omniverse.github.io/usd-validation-nvidia/profiles/docs/quick-start.html)
+- [Full Documentation](https://nvidia-omniverse.github.io/usd-validate/)
+- [Validation API Reference](https://nvidia-omniverse.github.io/usd-validate/validation/docs/api.html)
+- [Available Validation Rules](https://nvidia-omniverse.github.io/usd-validate/validation/docs/rules.html)
+- [Validation Requirements](https://nvidia-omniverse.github.io/usd-validate/validation/docs/requirements.html)
+- [Profile Authoring](https://nvidia-omniverse.github.io/usd-validate/profiles/docs/quick-start.html)
 
 ## Requirements
 
-- Python 3.10 - 3.12 for validation workflows (`usd-validation-nvidia`
+- Python 3.10 - 3.12 for validation workflows (`usd-validate`
   does not yet support Python 3.13+)
 - OpenUSD 22.11 or later for validation workflows
 

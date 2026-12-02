@@ -3,7 +3,7 @@
 #
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     FeatureRegistry,
     ProfileRegistry,
@@ -20,12 +20,12 @@ from usd_validation_nvidia import (
     unregister_profiles,
     unregister_requirements,
 )
-from usd_validation_nvidia.capabilities import Capability as CapabilityDTO
-from usd_validation_nvidia.capabilities import Feature as FeatureDTO
-from usd_validation_nvidia.capabilities import FeatureRef
-from usd_validation_nvidia.capabilities import Profile as ProfileDTO
-from usd_validation_nvidia.capabilities import ProfileFeature
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import Capability as CapabilityDTO
+from usd_validate.capabilities import Feature as FeatureDTO
+from usd_validate.capabilities import FeatureRef
+from usd_validate.capabilities import Profile as ProfileDTO
+from usd_validate.capabilities import ProfileFeature
+from usd_validate.capabilities import Requirement as RequirementDTO
 
 
 class TestProfileRegistry(unittest.TestCase):
@@ -224,6 +224,34 @@ class TestProfileRegistry(unittest.TestCase):
         self.assertEqual(self.registry.get_requirements(profile, optional=False), [requirement, dependency_requirement])
         self.assertEqual(self.registry.get_requirements(profile, recursive=False), [requirement])
         self.assertEqual(self.registry.get_requirements(profile, optional=False, recursive=False), [requirement])
+
+    def test_get_fail_on_warning_and_walk_members(self):
+        requirement = RequirementDTO(code="FEATURE.WARNING.REQ", version="1.0.0")
+        capability_requirement = RequirementDTO(code="CAPABILITY.WARNING.REQ", version="1.0.0")
+        dependency = FeatureDTO(
+            id="dependency", version="1.0.0", path="", requirements=[requirement], fail_on_warning=[requirement]
+        )
+        feature = FeatureDTO(id="feature", version="1.0.0", path="", dependencies=[dependency])
+        capability = CapabilityDTO(
+            id="capability",
+            version="1.0.0",
+            path="",
+            requirements=[capability_requirement],
+            fail_on_warning=[capability_requirement],
+        )
+        profile = ProfileDTO(
+            id="profile",
+            version="1.0.0",
+            path="",
+            profile_features=[ProfileFeature(feature), ProfileFeature(capability, optional=True)],
+        )
+
+        self.assertEqual(list(self.registry.walk_members(profile)), [feature, dependency, capability])
+        self.assertEqual(list(self.registry.walk_members(profile, recursive=False)), [feature, capability])
+        self.assertEqual(list(self.registry.walk_members(profile, optional=False)), [feature, dependency])
+        self.assertEqual(self.registry.get_fail_on_warning(profile), [requirement, capability_requirement])
+        self.assertEqual(self.registry.get_fail_on_warning(profile, recursive=False), [capability_requirement])
+        self.assertEqual(self.registry.get_fail_on_warning(profile, optional=False), [requirement])
 
     def test_get_requirements_rejects_unresolved_required_profile_feature_refs(self):
         profile = ProfileDTO(

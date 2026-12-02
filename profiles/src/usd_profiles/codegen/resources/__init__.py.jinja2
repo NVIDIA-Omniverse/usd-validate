@@ -1,0 +1,75 @@
+{#
+SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-#}
+{% set capability_names = capabilities | map(attribute='requirements_class_name') | list -%}
+{{ header -}}
+from ._api import (
+    Capability,
+    CapabilityProtocol,
+    Example,
+    ExampleResult,
+    ExampleSnippet,
+    ExampleSnippetLanguage,
+    Feature,
+    FeatureProtocol,
+    FeatureRef,
+    FeatureRefProtocol,
+    Parameter,
+    ParameterProtocol,
+    ParameterType,
+    Profile,
+    ProfileFeature,
+    ProfileFeatureProtocol,
+    ProfileProtocol,
+    Requirement,
+    RequirementProtocol,
+    RequirementRef,
+    RequirementRefProtocol,
+)
+from ._capabilities import (
+    {%- for name in (['Capabilities'] + capability_names) | sort(case_sensitive=True) %}
+    {{ name }},
+    {%- endfor %}
+)
+from ._examples import Examples
+from ._features import Features
+from ._parameters import Parameters
+from ._profiles import Profiles
+from ._requirements import Requirements
+
+{% set exports = [
+    'Requirements',
+    'Requirement',
+    'RequirementRef',
+    'FeatureRef',
+    'Examples',
+    'Example',
+    'ExampleSnippet',
+    'ExampleSnippetLanguage',
+    'ExampleResult',
+    'Parameter',
+    'ParameterType',
+    'Parameters',
+    'Capabilities',
+    'Capability',
+    'RequirementProtocol',
+    'RequirementRefProtocol',
+    'CapabilityProtocol',
+    'FeatureRefProtocol',
+    'FeatureProtocol',
+    'ParameterProtocol',
+    'ProfileFeatureProtocol',
+    'ProfileProtocol',
+    'Profiles',
+    'Profile',
+    'ProfileFeature',
+    'Features',
+    'Feature',
+] -%}
+{% set exports = (exports + capability_names) | sort(case_sensitive=True) -%}
+__all__ = [
+{%- for export in exports %}
+    "{{ export }}",
+{%- endfor %}
+]

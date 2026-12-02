@@ -1,10 +1,10 @@
 Python API
 ##########
 
-`usd_validation_nvidia` API
-###########################
+`usd_validate` API
+##################
 
-.. automodule:: usd_validation_nvidia
+.. automodule:: usd_validate
     :platform: Windows-x86_64, Linux-x86_64
     :members: AssetType,
               AssetLocatedCallback,
@@ -47,6 +47,7 @@ Python API
               ProfileFeatureProtocol,
               ProfileRegistry,
               register_content,
+              skip_condition,
               register_validation_modules,
               register_requirements,
               unregister_content,
@@ -62,10 +63,10 @@ Python API
     :member-order: alphabetical
 
 
-`usd_validation_nvidia.tests` API
-#################################
+`usd_validate.tests` API
+########################
 
-.. automodule:: usd_validation_nvidia.tests
+.. automodule:: usd_validate.tests
     :platform: Windows-x86_64, Linux-x86_64
     :members: IsAnIssue,
           IsAFailure,

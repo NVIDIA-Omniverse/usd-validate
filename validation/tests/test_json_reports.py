@@ -7,10 +7,11 @@ import os
 import pathlib
 import unittest
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from common import get_url
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     FeatureStatus,
     Issue,
@@ -25,9 +26,9 @@ from usd_validation_nvidia import (
     ValidationContext,
     export_json_file,
 )
-from usd_validation_nvidia.capabilities import Feature as FeatureDTO
-from usd_validation_nvidia.capabilities import Profile as ProfileDTO
-from usd_validation_nvidia.capabilities import Requirement as RequirementDTO
+from usd_validate.capabilities import Feature as FeatureDTO
+from usd_validate.capabilities import Profile as ProfileDTO
+from usd_validate.capabilities import Requirement as RequirementDTO
 
 
 class MyRuleChecker(BaseRuleChecker):
@@ -264,3 +265,24 @@ class IssueJSONEncoderTest(unittest.TestCase):
         )
         result = json.loads(json.dumps(issue, cls=IssueJSONEncoder))
         self.assertNotIn("requirement", result)
+
+    def test_json_with_requirement_protocol(self):
+        requirement = SimpleNamespace(
+            code="com.nvidia.usd.EXAMPLE.001",
+            version="1.0.0",
+            display_name=None,
+            message=None,
+            path=None,
+            compatibility=None,
+            validator=None,
+            tags=(),
+            parameters=(),
+            examples=(),
+        )
+        result = json.loads(json.dumps(requirement, cls=IssueJSONEncoder))
+        self.assertEqual(result, {"code": "com.nvidia.usd.EXAMPLE.001", "version": "1.0.0"})
+
+    def test_json_with_requirement_ref_protocol(self):
+        reference = SimpleNamespace(code="com.nvidia.usd.EXAMPLE.001", version="1.0.0")
+        result = json.loads(json.dumps(reference, cls=IssueJSONEncoder))
+        self.assertEqual(result, {"code": "com.nvidia.usd.EXAMPLE.001", "version": "1.0.0"})

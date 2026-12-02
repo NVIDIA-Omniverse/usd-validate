@@ -1,7 +1,7 @@
 Categories
 ##########
 
-.. automodule:: usd_validation_nvidia
+.. automodule:: usd_validate
     :noindex:
     :platform: Windows-x86_64, Linux-x86_64
 
@@ -55,6 +55,7 @@ Layout
 Material
 ********
 
+:py:class:`MaterialNestingChecker()`
 :py:class:`MaterialOutOfScopeChecker()`
 :py:class:`MaterialPathChecker()`
 :py:class:`MaterialUsdPreviewSurfaceChecker()`

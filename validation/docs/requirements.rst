@@ -1,7 +1,7 @@
 Requirements
 ############
 
-.. automodule:: usd_validation_nvidia
+.. automodule:: usd_validate
     :noindex:
     :platform: Windows-x86_64, Linux-x86_64
 
@@ -78,6 +78,9 @@ Requirements
    * - :doc:`VM.MDL.001 </specs/capabilities/materials/requirements/material-mdl-source-asset>`
      - MDL material source assets must be properly referenced and accessible to ensure material loading and rendering.
      - :py:class:`MaterialPathChecker`
+   * - :doc:`VM.NEST.001 </specs/capabilities/materials/requirements/material-nesting>`
+     - Material prims must not contain descendant Material prims.
+     - :py:class:`MaterialNestingChecker`
    * - :doc:`VM.BIND.001 </specs/capabilities/materials/requirements/material-bind-scope>`
      - Material bindings must use appropriate scope to ensure proper material assignment and inheritance.
      - :py:class:`MaterialOutOfScopeChecker`

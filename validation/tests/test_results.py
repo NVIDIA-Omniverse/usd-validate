@@ -3,7 +3,7 @@
 #
 import unittest
 
-from usd_validation_nvidia import Issue, IssueSeverity, Results, Suggestion
+from usd_validate import Issue, IssueSeverity, Results, Suggestion
 
 
 class MyRuleChecker:

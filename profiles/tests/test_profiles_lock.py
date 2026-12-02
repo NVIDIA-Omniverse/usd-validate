@@ -8,8 +8,8 @@ import unittest
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
-from usd_profiles_nvidia.api import Feature, RequirementRef
-from usd_profiles_nvidia.lock import (
+from usd_profiles.api import Feature, RequirementRef
+from usd_profiles.lock import (
     ProfilesLockBuilder,
     ProfilesLockError,
     ProfilesLockFile,

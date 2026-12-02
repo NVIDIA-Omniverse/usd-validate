@@ -1,6 +1,53 @@
 # Changelog
 
-## [1.23.0] - TBD
+## [Unreleased]
+
+## [1.24.0] - 2026-12-02
+
+### Added
+- Parse `fail_on_warning` policies from Markdown, JSON, and TOML, and preserve them in JSON round trips.
+- Add `tuple[float, ...]` parameters for requirement defaults and feature overrides, preserving tuples through
+  Markdown, TOML, JSON, and generated Python.
+- Add `fail_on_warning` to capabilities and features, with matching protocol declarations and Python code generation
+  support. The field accepts requirements or requirement references and defaults to an empty list.
+- Add a reusable `usd-profiles` Hatchling build hook with documentation, capability, feature, and profile input roots,
+  path validation, and `header-from` support.
+- Allow capability pages to select requirements through a Markdown list of local links.
+- Add codegen CLI options `--capabilities-root`, `--features-root`, and `--profiles-root` for custom input layouts,
+  usable instead of or together with `--docs-root`.
+- Add the code-generation `--header-from` option and `PythonGenerator(header_from=...)` argument to reuse an existing
+  Python source file's SPDX header on rendered specification modules. Copied API code retains its original attribution.
+
+### Changed
+- Update GitHub repository and documentation URLs to `usd-validate`, including package metadata, GitHub staging,
+  CLI help, and Sphinx validator links.
+- Consolidate the generated API models into `_dataclasses.py` and `_protocols.py`, omitting redundant field
+  descriptions from class docstrings to reduce generated package size.
+- Preserve custom compatibility and tag names while retaining built-in aliases and badge styling.
+- Support multiple runtimes per requirement across Markdown, JSON, code generation, and Sphinx.
+  JSON compatibility always decodes to a tuple, matching tags.
+- Rename the profiles distribution to `usd-profiles` and the Python implementation to `usd_profiles`. Install the
+  `usd-profiles-nvidia` compatibility distribution for `usd_profiles_nvidia` and `omni.usd_profiles` imports.
+- Update documentation and examples to use the canonical package names and Python APIs.
+
+### Fixed
+- Preserve feature parameter overrides in generated Python and expose them in `FeatureProtocol`.
+- Validate and read `--header-from` before replacing generated output, preserving existing packages when the header
+  source is missing, invalid UTF-8, or has no SPDX block, and allowing headers from the existing generated package.
+- Make capabilities hashable by excluding mutable requirements and custom data from their hash.
+- Generate Ruff-compliant Python for profile packages and validation capabilities.
+- Reject code generation when no capabilities, features, or profiles are loaded: the Python API raises `ValueError`,
+  and the CLI reports an error with exit status 1.
+- Make `usd_profiles.codegen.resources` importable so its templates can be read with `importlib.resources`.
+- Qualify capability IDs loaded by `SpecificationsLoader` with its configured reverse domain, matching code generation.
+- Use external input directories as document path bases when overriding a documentation tree's specification roots.
+- Preserve every tag role in Markdown requirement metadata and retain custom tags through JSON and generated Python.
+- Stop silently discarding invalid JSON tag entries.
+- Declare the Docutils dependency used by the shipped Sphinx integration and add its attribution to the shared notices.
+- Refresh shared notices to identify all four distributions and include Docutils attribution.
+- Clarify that the CC-BY-4.0 license covers documentation, skills, and assets, and restore missing SPDX headers.
+
+## [1.23.0] - 2026-10-27
 ### Added
 - Add `parameters` to the `Feature` DTO. Features authored in Markdown, TOML, or JSON can now override requirement
   parameter values, and the JSON codec round-trips them.

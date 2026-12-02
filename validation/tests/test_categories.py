@@ -4,7 +4,7 @@
 
 import unittest
 
-from usd_validation_nvidia import (
+from usd_validate import (
     BaseRuleChecker,
     CategoryRuleRegistry,
     add_registry_rule_callback,

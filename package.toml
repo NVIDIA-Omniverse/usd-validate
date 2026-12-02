@@ -1,5 +1,6 @@
 ["usd_validation_nvidia"]
 files = [
-    ["validation/src/usd_validation_nvidia", "python/usd_validation_nvidia"],
+    ["validation/src/usd_validate", "python/usd_validate"],
+    ["legacy/usd-validation-nvidia/src/usd_validation_nvidia", "python/usd_validation_nvidia"],
     ["LICENSE", "PACKAGE-LICENSES/usd_validation_nvidia-LICENSE.txt"],
 ]

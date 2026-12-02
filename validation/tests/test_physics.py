@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-import usd_validation_nvidia.capabilities as cap
+import usd_validate.capabilities as cap
 from common import AsyncioValidationTestCase
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
-from usd_validation_nvidia import (
+from usd_validate import (
     ArticulationChecker,
     ColliderChecker,
 )
-from usd_validation_nvidia.tests import IsAFailure
+from usd_validate.tests import IsAFailure
 
 
 class UsdPhysicsCheckerTestCase(AsyncioValidationTestCase):

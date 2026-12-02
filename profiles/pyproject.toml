@@ -1,7 +1,7 @@
 [project]
-name = "usd-profiles-nvidia"
+name = "usd-profiles"
 dynamic = ["version"]
-description = "USD Profiles NVIDIA"
+description = "USD Profiles"
 authors = [
     {name = "NVIDIA"},
 ]
@@ -11,16 +11,20 @@ readme = "README.md"
 requires-python = ">=3.10"
 
 dependencies = [
+    "docutils>=0.18.1",
     "jinja2>=3.1.5",
     "markdown-it-py>=3.0.0",
     "tomli>=2.0.0; python_version < '3.11'",
 ]
 
+[project.entry-points.hatch]
+usd-profiles = "usd_profiles.__hatch__"
+
 [project.urls]
-Repository = "https://github.com/NVIDIA-Omniverse/usd-validation-nvidia"
-Changelog = "https://github.com/NVIDIA-Omniverse/usd-validation-nvidia/blob/main/profiles/CHANGELOG.md"
-Homepage = "https://nvidia-omniverse.github.io/usd-validation-nvidia/specs/index.html"
-Documentation = "https://nvidia-omniverse.github.io/usd-validation-nvidia/specs/index.html"
+Repository = "https://github.com/NVIDIA-Omniverse/usd-validate"
+Changelog = "https://github.com/NVIDIA-Omniverse/usd-validate/blob/main/profiles/CHANGELOG.md"
+Homepage = "https://nvidia-omniverse.github.io/usd-validate/specs/index.html"
+Documentation = "https://nvidia-omniverse.github.io/usd-validate/specs/index.html"
 
 # Intentionally workspace-relative: both wheels version from the repository's
 # shared VERSION.md. This package builds as a uv workspace member (or from its
@@ -35,7 +39,7 @@ pattern = "^(?P<version>.+)$"
 # needs the explicit include so the wheel built from it keeps the CSS.
 [tool.hatch.build]
 artifacts = [
-    "src/usd_profiles_nvidia/sphinx/static/_static/**/*",
+    "src/usd_profiles/sphinx/static/_static/**/*",
 ]
 
 [tool.hatch.build.targets.sdist.force-include]
@@ -43,7 +47,7 @@ artifacts = [
 "../THIRD_PARTY_NOTICES.md" = "THIRD_PARTY_NOTICES.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/usd_profiles_nvidia", "src/omni"]
+packages = ["src/usd_profiles"]
 
 [build-system]
 requires = ["hatchling"] # SWIPAT filed under: http://nvbugs/5866335

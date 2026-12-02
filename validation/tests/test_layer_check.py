@@ -8,14 +8,14 @@ import unittest
 
 from common import AsyncioValidationTestCase, get_url
 from pxr import Sdf, Usd
-from usd_validation_nvidia import (
+from usd_validate import (
     LayerId,
     LayerSpecChecker,
     UsdAsciiPerformanceChecker,
     ValidationEngine,
     is_multiprocess_safe,
 )
-from usd_validation_nvidia.tests import IsAFailure
+from usd_validate.tests import IsAFailure
 
 
 class LayerSpecCheckerTest(AsyncioValidationTestCase):

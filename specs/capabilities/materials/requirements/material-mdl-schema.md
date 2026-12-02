@@ -60,7 +60,7 @@ def Material "mtl_test"
 ```
 
 ## How to comply
-- Use USD Validation NVIDIA's `MaterialOldMdlSchemaChecker` to identify existing assets that still use the deprecated schema.
+- Use USD Validate's `MaterialOldMdlSchemaChecker` to identify existing assets that still use the deprecated schema.
 - Update to use `info:implementationSource = "sourceAsset"`
 - Use `info:mdl:sourceAsset` instead of `module`
 - Use `info:mdl:materialType` instead of `name`
